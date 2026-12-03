@@ -36,6 +36,24 @@ puts "-- integers"
 roundtrip("Int64(7)", BSON::Int64.new(7))
 puts "Int64 == " + (BSON::Int64.new(7) == BSON::Int64.new(7)).to_s + " " + (BSON::Int64.new(7) == BSON::Int64.new(8)).to_s
 
+puts "-- timestamps"
+[[0, 0], [1, 2], [1761177600, 7], [4294967295, 4294967295]].each do |pair|
+  ts = BSON::Timestamp.new(pair[0], pair[1])
+  bytes = BSON.encode({ "t" => ts })
+  back = BSON.decode(bytes)["t"]
+  if back.is_a?(BSON::Timestamp)
+    puts pair[0].to_s + "/" + pair[1].to_s + " " + hex(bytes) + " -> " + back.seconds.to_s + "/" +
+         back.increment.to_s + " == " + (back == ts).to_s
+  else
+    puts pair[0].to_s + "/" + pair[1].to_s + " decoded as " + back.class.to_s
+  end
+end
+a = BSON::Timestamp.new(5, 1)
+b = BSON::Timestamp.new(5, 2)
+c = BSON::Timestamp.new(6, 0)
+puts "Timestamp <=> " + (a <=> b).to_s + " " + (c <=> b).to_s + " " + (a <=> BSON::Timestamp.new(5, 1)).to_s
+puts "Timestamp == " + (a == b).to_s + " eql " + a.eql?(BSON::Timestamp.new(5, 1)).to_s
+
 puts "-- doubles"
 [0.0, -0.0, 0.1, 1.5, -2.25, 1.0e308, 5.0e-324, 2.2250738585072014e-308,
  0.30000000000000004, Float::INFINITY, -Float::INFINITY].each { |f| roundtrip(f.to_s, f) }

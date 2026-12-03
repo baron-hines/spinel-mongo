@@ -61,11 +61,12 @@ puts "use shares the connection: opens=" + m.opens.length.to_s
 show_log(m)
 puts "collection_names " + db.collection_names.join(",")
 show_log(m)
-puts "default port " + Mongo::Client.open_server("h", {}, "admin", FakeConnector.new(m)).address +
-     " ipv6 " + Mongo::Client.open_server("[::1]:27019", {}, "admin", FakeConnector.new(m)).address
-[["two hosts", ["a:1", "b:2"], :scram], ["auth_mech", ["a:1"], :plain]].each do |c|
+puts "default port " + Mongo::Client.open_server(["h"], {}, "admin", FakeConnector.new(m)).address +
+     " ipv6 " + Mongo::Client.open_server(["[::1]:27019"], {}, "admin", FakeConnector.new(m)).address
+[["two hosts, direct", ["a:1", "b:2"], { direct_connection: true }], ["auth_mech", ["a:1"], { auth_mech: :plain }],
+ ["no hosts", [], {}]].each do |c|
   begin
-    Mongo::Client.new(c[1], auth_mech: c[2])
+    Mongo::Client.new(c[1], c[2])
     puts c[0] + ": no error"
   rescue ArgumentError => e
     failure(c[0], e)
@@ -271,8 +272,7 @@ puts "an empty port: opened " + m.opens.join("; ")
     failure(s, e)
   end
 end
-[["tls", "mongodb://h/?tls=true", {}], ["ssl option", ["h:27017"], { ssl: true }],
- ["two hosts", "mongodb://a,b/", {}], ["socket", "mongodb://%2Ftmp%2Fmongodb-27017.sock", {}]].each do |t|
+[["socket", "mongodb://%2Ftmp%2Fmongodb-27017.sock", {}], ["socket in a seed list", ["a:1", "/tmp/m.sock"], {}]].each do |t|
   begin
     Mongo::Client.new(t[1], t[2])
     puts t[0] + ": no error"

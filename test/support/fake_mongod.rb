@@ -2,7 +2,9 @@
 # documents in memory, enough of find, getMore, killCursors, insert,
 # update, delete, aggregate, count, distinct, drop and listCollections to
 # drive the collection API, and a log of every command it is sent. It can
-# be restarted, which closes every connection to it. Its
+# be restarted, which closes every connection to it, and made a replica
+# set member, primary or not; a member that isn't the primary refuses
+# every command but hello with NotWritablePrimary. Its
 # limits are small, so batching shows with a few documents. Filters match
 # by equality on top-level fields only.
 require "mongo/connection"
@@ -21,6 +23,20 @@ class FakeMongod
     @drop_missing = false
     @close_next = false
     @generation = 0
+    @set_name = ""
+    @primary = true
+    @primary_name = ""
+    @hosts = []
+  end
+
+  # A member of replica set set_name, whose hello lists hosts and names
+  # primary_name as the primary ("" for none known).
+  def member(set_name, primary, primary_name, hosts)
+    @set_name = set_name
+    @primary = primary
+    @primary_name = primary_name
+    @hosts = hosts
+    nil
   end
 
   # Like a restart: every connection open now is closed by the server,
@@ -107,9 +123,17 @@ class FakeMongod
     name = cmd.keys[0]
     @log.push(name + " " + cmd.keys.join(",") + (seq_id == "" ? "" : " " + seq_id + ":" + seq_docs.length.to_s))
     if name == "hello"
-      return { "isWritablePrimary" => true, "maxBsonObjectSize" => @max_bson, "maxMessageSizeBytes" => @max_message,
-               "maxWriteBatchSize" => @max_batch, "maxWireVersion" => 25, "ok" => 1.0 }
+      reply = { "isWritablePrimary" => @primary, "maxBsonObjectSize" => @max_bson, "maxMessageSizeBytes" => @max_message,
+                "maxWriteBatchSize" => @max_batch, "maxWireVersion" => 25, "ok" => 1.0 }
+      if @set_name != ""
+        reply["setName"] = @set_name
+        reply["secondary"] = !@primary
+        reply["hosts"] = @hosts
+        reply["primary"] = @primary_name if @primary_name != ""
+      end
+      return reply
     end
+    return fail(10107, "NotWritablePrimary", "not primary") unless @primary
     ns = cmd["$db"].to_s + "." + cmd[name].to_s
     if name == "insert"
       n = 0
@@ -274,5 +298,28 @@ class FakeConnector
   def open(host, port, connect_timeout, socket_timeout)
     @mongod.opened(host + ":" + port.to_s + " connect=" + connect_timeout.to_s + " socket=" + socket_timeout.to_s)
     FakeTransport.new(@mongod)
+  end
+end
+
+# Several pretend mongods by address; a connection to any other address
+# is refused, as Mongo::Transport refuses it.
+class FakeCluster
+  def initialize
+    @members = {}
+  end
+
+  def add(address, mongod)
+    @members[address] = mongod
+    nil
+  end
+
+  def open(host, port, connect_timeout, socket_timeout)
+    address = host + ":" + port.to_s
+    m = @members[address]
+    if m.nil?
+      raise Mongo::Error::NoServerAvailable, "No server is available at " + address + ": the connection was refused"
+    end
+    m.opened(address)
+    FakeTransport.new(m)
   end
 end

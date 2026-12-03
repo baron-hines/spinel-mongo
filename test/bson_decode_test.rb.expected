@@ -255,6 +255,25 @@ reply_command_error consumed=true
     codeName:
       String UTF-8 15 436f6d6d616e644e6f74466f756e64
   roundtrip true
+reply_replica_set consumed=true
+  Document(4)
+    n:
+      Integer 1
+    $clusterTime:
+      Document(2)
+        clusterTime:
+          Timestamp 1761177600 3
+        signature:
+          Document(2)
+            hash:
+              Binary generic  ASCII-8BIT
+            keyId:
+              Integer 7310152818270717953
+    operationTime:
+      Timestamp 1761177600 3
+    ok:
+      Float 1.0 000000000000f03f
+  roundtrip true
 cursor id 7310152818270717953 int=true
 first Big Boy wheels+1=25
 ok true

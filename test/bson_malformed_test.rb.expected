@@ -16,4 +16,5 @@ ObjectId cut short: RangeError
 boolean of 2: BSON::Error::BSONDecodeError
 binary past the end: RangeError
 nested document past the end: RangeError
+timestamp cut short: RangeError
 unknown type 0x20: BSON::Error::UnsupportedType

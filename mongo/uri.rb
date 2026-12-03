@@ -18,8 +18,11 @@ module Mongo
     # The URI's servers as written, its credentials and database (nil
     # when not given), and its options under the gem's Ruby names:
     # auth_source, auth_mech, app_name, connect_timeout and
-    # socket_timeout (in seconds), direct_connection, and ssl (from tls
-    # or ssl).
+    # socket_timeout (in seconds), direct_connection, replica_set, ssl
+    # (from tls or ssl), ssl_ca_cert (tlsCAFile), ssl_cert
+    # (tlsCertificateKeyFile), and the inverse of tlsInsecure,
+    # tlsAllowInvalidCertificates and tlsAllowInvalidHostnames as
+    # ssl_verify, ssl_verify_certificate and ssl_verify_hostname.
     def self.get(string)
       raise Mongo::Error::InvalidURI.new("", "URI must be a string, not nil.") if string.nil?
       raise Mongo::Error::InvalidURI.new(string, "Cannot parse an empty URI.") if string == ""
@@ -176,6 +179,24 @@ module Mongo
       elsif name == "directconnection"
         sym = :direct_connection
         v = URI.bool(value)
+      elsif name == "replicaset"
+        sym = :replica_set
+        v = value
+      elsif name == "tlscafile"
+        sym = :ssl_ca_cert
+        v = value
+      elsif name == "tlscertificatekeyfile"
+        sym = :ssl_cert
+        v = value
+      elsif name == "tlsinsecure"
+        sym = :ssl_verify
+        v = URI.inverse_bool(value)
+      elsif name == "tlsallowinvalidcertificates"
+        sym = :ssl_verify_certificate
+        v = URI.inverse_bool(value)
+      elsif name == "tlsallowinvalidhostnames"
+        sym = :ssl_verify_hostname
+        v = URI.inverse_bool(value)
       end
       @uri_options[sym] = v unless sym == :none || v.nil? || @uri_options.key?(sym)
       nil
@@ -336,6 +357,14 @@ module Mongo
       return true if value == "true" || value == "TRUE"
       return false if value == "false" || value == "FALSE"
       nil
+    end
+
+    # The opposite of bool, for the tlsAllow* options, whose names say
+    # the opposite of the gem's ssl_verify* ones. nil stays nil.
+    def self.inverse_bool(value)
+      b = URI.bool(value)
+      return nil if b.nil?
+      !b
     end
 
     # Milliseconds as seconds, or nil for a value the gem drops: one that

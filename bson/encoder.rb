@@ -128,6 +128,9 @@ module BSON
       elsif v.is_a?(BSON::Int64)
         header(0x12, key)
         @buf << [v.value].pack("q<")
+      elsif v.is_a?(BSON::Timestamp)
+        header(0x11, key)
+        @buf << [v.increment, v.seconds].pack("L<L<")
       else
         raise BSON::Error::UnserializableClass,
               "Value does not define its BSON serialized type: " + v.inspect

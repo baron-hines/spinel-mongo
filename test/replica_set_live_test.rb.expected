@@ -1,0 +1,6 @@
+initiated: member 0 is the primary
+through a secondary's address: count 1
+commands go to the primary: true
+stepped down: the primary moved true
+a write after the step-down: count 2
+commands go to the new primary: true

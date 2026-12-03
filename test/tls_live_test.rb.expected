@@ -1,0 +1,12 @@
+verified: Big Boy,Mallard,long count 3
+by URI: count 3
+trusted CA, by name: ping ok=true
+trusted CA, by address: Mongo::Error::NoServerAvailable
+trusted CA, by address, invalid hostnames allowed: Mongo::Error::NoServerAvailable
+another CA: Mongo::Error::NoServerAvailable
+another CA, invalid certificates allowed: ping ok=true
+another CA, insecure: ping ok=true
+the system's CAs: Mongo::Error::NoServerAvailable
+without TLS: Mongo::Error::NoServerAvailable
+sleep past socket_timeout 1: Mongo::Error::SocketTimeoutError after 1s=true
+the next command reconnects: ping ok=true

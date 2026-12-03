@@ -27,6 +27,7 @@ def bson_malformed_cases
     ["boolean of 2", bson_doc_hex("086100" + "02")],
     ["binary past the end", bson_doc_hex("056100" + "ff000000" + "00" + "6162")],
     ["nested document past the end", bson_doc_hex("036100" + "ff000000" + "00")],
+    ["timestamp cut short", bson_doc_hex("116100" + "01000000")],
     ["unknown type 0x20", bson_doc_hex("206100")]
   ]
 end
@@ -38,7 +39,6 @@ def bson_left_out_cases
     ["undefined (0x06)", bson_doc_hex("066100")],
     ["regular expression (0x0b)", bson_doc_hex("0b6100" + "7800" + "00")],
     ["JavaScript (0x0d)", bson_doc_hex("0d6100" + "0200000078" + "00")],
-    ["timestamp (0x11)", bson_doc_hex("116100" + "0100000002000000")],
     ["Decimal128 (0x13)", bson_doc_hex("136100" + "00" * 16)],
     ["min key (0xff)", bson_doc_hex("ff6100")],
     ["max key (0x7f)", bson_doc_hex("7f6100")]

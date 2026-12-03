@@ -1,7 +1,7 @@
 # Documents the BSON tests share with their oracle twins, which build
 # them with the bson gem instead. Only names both define are used:
-# BSON::ObjectId.from_string, BSON::Int64.new, BSON::Binary.new and
-# BSON::Document.new.
+# BSON::ObjectId.from_string, BSON::Int64.new, BSON::Binary.new,
+# BSON::Timestamp.new and BSON::Document.new.
 
 def bson_nul
   [0].pack("C")
@@ -80,7 +80,16 @@ def bson_fixtures
       "writeErrors" => [{ "index" => 0, "code" => 11000, "errmsg" => "E11000 duplicate key error" }],
       "ok" => 1.0
     }],
-    ["reply_command_error", { "ok" => 0.0, "errmsg" => "command not found", "code" => 59, "codeName" => "CommandNotFound" }]
+    ["reply_command_error", { "ok" => 0.0, "errmsg" => "command not found", "code" => 59, "codeName" => "CommandNotFound" }],
+    ["reply_replica_set", {
+      "n" => 1,
+      "$clusterTime" => {
+        "clusterTime" => BSON::Timestamp.new(1761177600, 3),
+        "signature" => { "hash" => BSON::Binary.new("", :generic), "keyId" => BSON::Int64.new(7310152818270717953) }
+      },
+      "operationTime" => BSON::Timestamp.new(1761177600, 3),
+      "ok" => 1.0
+    }]
   ]
 end
 
@@ -108,6 +117,8 @@ def bson_dump(v, indent)
     puts indent + "ObjectId " + v.to_s
   elsif v.is_a?(BSON::Binary)
     puts indent + "Binary " + v.type.to_s + " " + v.data.unpack1("H*") + " " + v.data.encoding.to_s
+  elsif v.is_a?(BSON::Timestamp)
+    puts indent + "Timestamp " + v.seconds.to_s + " " + v.increment.to_s
   elsif v.is_a?(Time)
     puts indent + "Time " + (v.to_i * 1000 + v.usec / 1000).to_s + " utc=" + v.utc?.to_s
   elsif v.nil?
