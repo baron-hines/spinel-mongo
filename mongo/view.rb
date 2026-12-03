@@ -115,8 +115,8 @@ module Mongo
       # Sends find, yields each document, and sends getMore for the rest.
       # A block that breaks out closes the server's cursor.
       def each
+        reply = @collection.server.command(find_command)
         conn = @collection.connection
-        reply = conn.command(find_command)
         limit = @limit < 0 ? -@limit : @limit
         Mongo::Cursor.new(conn, @collection.database.name, reply, @batch_size, limit).each { |doc| yield doc }
         nil

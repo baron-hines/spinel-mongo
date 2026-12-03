@@ -112,6 +112,14 @@ jobs:
       - name: Examples
         run: sh examples/run.sh
 
+      - name: Show the oracle's and the examples' differences
+        if: failure()
+        run: |
+          for f in build/oracle/*.diff build/examples/*.diff; do
+            [ -f "$f" ] && { echo "== $f"; cat "$f"; }
+          done
+          true
+
       - name: Upload build output
         if: failure()
         uses: actions/upload-artifact@v7

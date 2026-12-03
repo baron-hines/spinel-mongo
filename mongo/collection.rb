@@ -36,6 +36,12 @@ module Mongo
       @database.client.server.connection
     end
 
+    # The client's Server, which sends a command again on the primary
+    # after a "not primary" reply.
+    def server
+      @database.client.server
+    end
+
     # A View over the documents matching filter; nothing is sent until it
     # is iterated. options: sort, projection, limit, skip, batch_size.
     def find(filter = nil, options = {})
@@ -58,7 +64,7 @@ module Mongo
       end
       bytes = enc.bytes
       raise Mongo::Error::MaxBSONSize, TOO_LARGE if bytes.bytesize > conn.max_bson_object_size
-      reply = conn.round_trip_encoded(write_command("insert", true), "documents", [bytes])
+      reply = server.round_trip_encoded(write_command("insert", true), "documents", [bytes])
       raise Mongo::Error::OperationFailure.from_reply(reply) if Mongo::Error::OperationFailure.failure?(reply)
       Mongo::Operation::Insert::Result.new(reply, [id])
     end
@@ -104,7 +110,7 @@ module Mongo
           size += encoded[stop].bytesize
           stop += 1
         end
-        reply = conn.round_trip_encoded(body, "documents", encoded[start, stop - start])
+        reply = server.round_trip_encoded(body, "documents", encoded[start, stop - start])
         raise Mongo::Error::OperationFailure.from_reply(reply) if reply["ok"] != 1
         got = reply["n"]
         n += got if got.is_a?(Integer)
@@ -178,9 +184,9 @@ module Mongo
       cmd["pipeline"] = pipeline
       cmd["cursor"] = BSON::Document.new
       cmd["$db"] = @database.name
-      conn = connection
+      reply = server.command(cmd)
       count = 0
-      Mongo::Cursor.new(conn, @database.name, conn.command(cmd), 0, 0).each do |doc|
+      Mongo::Cursor.new(connection, @database.name, reply, 0, 0).each do |doc|
         v = doc["n"]
         count = v if v.is_a?(Integer)
       end
@@ -193,7 +199,7 @@ module Mongo
       cmd = BSON::Document.new
       cmd["count"] = @name
       cmd["$db"] = @database.name
-      v = connection.command(cmd)["n"]
+      v = server.command(cmd)["n"]
       v.is_a?(Integer) ? v : 0
     end
 
@@ -205,7 +211,7 @@ module Mongo
       cmd["key"] = field_name.to_s
       cmd["query"] = filter.nil? ? BSON::Document.new : filter
       cmd["$db"] = @database.name
-      values = connection.command(cmd)["values"]
+      values = server.command(cmd)["values"]
       values.is_a?(Array) ? values : []
     end
 
@@ -216,7 +222,7 @@ module Mongo
       cmd = BSON::Document.new
       cmd["drop"] = @name
       cmd["$db"] = @database.name
-      Mongo::Operation::Result.new(connection.command(cmd))
+      Mongo::Operation::Result.new(server.command(cmd))
     rescue Mongo::Error::OperationFailure => e
       raise e unless e.code == 26
       false
@@ -254,7 +260,7 @@ module Mongo
       stmt["u"] = update
       stmt["multi"] = true if multi
       stmt["upsert"] = true if upsert
-      reply = connection.command_seq(write_command("update", true), "updates", [stmt])
+      reply = server.command_seq(write_command("update", true), "updates", [stmt])
       Mongo::Operation::Update::Result.new(reply)
     end
 
@@ -262,7 +268,7 @@ module Mongo
       stmt = BSON::Document.new
       stmt["q"] = filter.nil? ? BSON::Document.new : filter
       stmt["limit"] = limit
-      reply = connection.command_seq(write_command("delete", true), "deletes", [stmt])
+      reply = server.command_seq(write_command("delete", true), "deletes", [stmt])
       Mongo::Operation::Delete::Result.new(reply)
     end
   end

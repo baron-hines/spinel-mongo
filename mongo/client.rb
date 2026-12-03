@@ -1,7 +1,8 @@
-# Mongo::Client, the gem's entry point: one server, given as a mongodb://
-# URI or as ["host:port"], and the options a program passes it. The
-# connection is opened on first use, not here, as the gem connects in the
-# background.
+# Mongo::Client, the gem's entry point: a seed list of one or more
+# servers, given as a mongodb:// URI or as ["host:port", ...], and the
+# options a program passes it. The connection is opened on first use, not
+# here, as the gem connects in the background. Mongo::Server finds the
+# primary among the seeds.
 require "mongo/errors"
 require "mongo/uri"
 require "mongo/server"
@@ -14,9 +15,12 @@ module Mongo
     # options, as the gem's: database (default "admin"), user, password,
     # auth_source (default the database option, then "admin"), auth_mech
     # (:scram256 or :scram; by default chosen from the server's list),
-    # app_name, connect_timeout (default 10 seconds) and socket_timeout
-    # (default none). The gem's other options are ignored.
-    # direct_connection is always so, since there is one server.
+    # app_name, connect_timeout (default 10 seconds), socket_timeout
+    # (default none), direct_connection (talk to the one seed given,
+    # whatever it is), replica_set (use only members of that set), and
+    # TLS: ssl (or tls), ssl_ca_cert, ssl_verify, ssl_verify_certificate
+    # and ssl_verify_hostname, which need require "mongo/tls". The gem's
+    # other options are ignored.
     #
     # A URI's options come first and options given here override them,
     # as in the gem. The URI's hosts, user, password and database go in
@@ -33,12 +37,9 @@ module Mongo
       else
         addresses_or_uri.each { |a| hosts.push(a.to_s) }
       end
-      if hosts.length != 1
-        raise ArgumentError, "spinel-mongo connects to one server; give one host, not " + hosts.length.to_s +
-                             " (seed lists of several come in v0.2)"
-      end
-      if options[:ssl] == true || options[:tls] == true
-        raise ArgumentError, "spinel-mongo doesn't do TLS yet; v0.2 adds it behind require \"mongo/tls\""
+      raise ArgumentError, "No hosts given" if hosts.length == 0
+      if options[:direct_connection] == true && hosts.length > 1
+        raise ArgumentError, "direct_connection=true cannot be used with multiple seeds"
       end
       Client.check_auth(options)
       @hosts = hosts
@@ -46,7 +47,7 @@ module Mongo
       db = options[:database]
       @database_name = db.nil? ? "admin" : db.to_s
       if shared.nil?
-        @server = Client.open_server(hosts[0], options, @database_name, default_connector)
+        @server = Client.open_server(hosts, options, @database_name, default_connector)
       else
         @server = shared
       end
@@ -90,26 +91,16 @@ module Mongo
       nil
     end
 
-    def self.open_server(host, options, database_name, connector)
-      if host.start_with?("/") || host.end_with?(".sock")
-        raise ArgumentError, "spinel-mongo doesn't connect over UNIX domain sockets: " + host
-      end
-      name = host
-      port = DEFAULT_PORT
-      if host.start_with?("[")
-        close = host.index("]")
-        raise ArgumentError, "Invalid address: " + host if close.nil?
-        name = host[1, close - 1]
-        rest = host[close + 1, host.length - close - 1]
-        port = rest[1, rest.length - 1].to_i if rest.start_with?(":")
-      else
-        colon = host.index(":")
-        unless colon.nil?
-          name = host[0, colon]
-          port = host[colon + 1, host.length - colon - 1].to_i if colon + 1 < host.length
-        end
-      end
-      Mongo::Server.new(connector, name, port, Client.text(options[:app_name]),
+    # Whether the options ask for TLS: the gem's ssl, or tls.
+    def self.tls?(options)
+      options[:ssl] == true || options[:tls] == true
+    end
+
+    def self.open_server(hosts, options, database_name, connector)
+      seeds = []
+      hosts.each { |h| seeds.push(Mongo::Server.normalize(h)) }
+      Mongo::Server.new(connector, seeds, options[:direct_connection] == true, Client.text(options[:replica_set]),
+                        Client.text(options[:app_name]),
                         Client.seconds(options[:connect_timeout], 10.0),
                         Client.seconds(options[:socket_timeout], -1.0),
                         Client.text(options[:user]), Client.text(options[:password]),

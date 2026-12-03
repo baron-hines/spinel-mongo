@@ -23,6 +23,11 @@ def uri_cases
     "mongodb://h/?ssl=false&tls=false",
     "mongodb://h/?tls=true&ssl=false",
     "mongodb://h/?tls=yes",
+    "mongodb://h/?tls=true&tlsCAFile=%2Fetc%2Fssl%2Fca.pem&tlsAllowInvalidHostnames=true",
+    "mongodb://h/?ssl=true&tlsAllowInvalidCertificates=false",
+    "mongodb://h/?tls=true&tlsInsecure=true",
+    "mongodb://h/?tls=true&tlsAllowInvalidHostnames=yes",
+    "mongodb://a:1,b:2,c:3/railyard?replicaSet=rs0",
     "mongodb://[::1]:27019/db",
     "mongodb://[::1]",
     "mongodb://[fe80::1]/",
@@ -70,7 +75,8 @@ def uri_print(servers, user, password, database, options)
   puts "  servers=" + servers.join(",") + " user=" + uri_value(user) + " password=" + uri_value(password) +
        " database=" + database
   line = ""
-  [:auth_source, :auth_mech, :app_name, :connect_timeout, :socket_timeout, :direct_connection, :ssl].each do |k|
+  [:auth_source, :auth_mech, :app_name, :connect_timeout, :socket_timeout, :direct_connection, :replica_set, :ssl,
+   :ssl_ca_cert, :ssl_verify, :ssl_verify_certificate, :ssl_verify_hostname].each do |k|
     line += " " + k.to_s + "=" + uri_value(options[k]) if options.key?(k)
   end
   puts "  options" + line

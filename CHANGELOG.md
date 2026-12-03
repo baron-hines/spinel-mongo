@@ -6,6 +6,20 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- TLS, behind `require "mongo/tls"`: `Mongo::TLSTransport` over Spinel's
+  `openssl` package, with `connect_timeout` bounding the handshake and
+  `socket_timeout` each read, and `Mongo::TLSConnector` with the gem's
+  `ssl`, `ssl_ca_cert`, `ssl_verify`, `ssl_verify_certificate` and
+  `ssl_verify_hostname` options, and the URI's `tls`, `tlsCAFile`,
+  `tlsInsecure`, `tlsAllowInvalidCertificates` and
+  `tlsAllowInvalidHostnames`.
+- Seed lists of several hosts: `Mongo::Server` selects a standalone
+  server or a replica set's primary, follows a secondary's `primary`
+  field, honors `direct_connection` and `replica_set` (`replicaSet`), and
+  selects again after a "not primary" reply, sending the command once
+  more when the server ran nothing.
+- `BSON::Timestamp`, decoded and encoded as the bson gem does.
+
 ## 0.1.0
 
 The first release: one server, as a URI or `["host:port"]`.

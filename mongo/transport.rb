@@ -81,7 +81,8 @@ end
 module Mongo
   # Opens a Mongo::Transport for Mongo::Server. Client#default_connector
   # is defined here, with the transport, so the rest of the client runs
-  # under CRuby too, where tests define their own.
+  # under CRuby too, where tests define their own. mongo/tls.rb adds
+  # Mongo::TLSConnector.
   class Connector
     def open(host, port, connect_timeout, socket_timeout)
       Mongo::Transport.new(host, port, connect_timeout, socket_timeout)
@@ -89,7 +90,11 @@ module Mongo
   end
 
   class Client
+    # mongo/tls.rb defines this again, with TLS.
     def default_connector
+      if Client.tls?(@options)
+        raise ArgumentError, "TLS needs require \"mongo/tls\" after require \"mongo\""
+      end
       Mongo::Connector.new
     end
   end

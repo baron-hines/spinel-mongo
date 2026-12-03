@@ -83,4 +83,40 @@ module BSON
         " data=0x" + @data.byteslice(0, 8).unpack1("H*") + "...>"
     end
   end
+
+  # A replication timestamp: seconds since the epoch and an ordinal
+  # within the second, both unsigned 32-bit. Replica set members send
+  # them in every reply ($clusterTime, operationTime); the driver only
+  # reads them and sends them back as they came.
+  class Timestamp
+    def initialize(seconds, increment)
+      @seconds = seconds
+      @increment = increment
+    end
+
+    def seconds
+      @seconds
+    end
+
+    def increment
+      @increment
+    end
+
+    def ==(other)
+      other.is_a?(Timestamp) && other.seconds == @seconds && other.increment == @increment
+    end
+
+    def eql?(other)
+      self == other
+    end
+
+    def hash
+      (@seconds * 4294967296 + @increment).hash
+    end
+
+    def <=>(other)
+      c = @seconds <=> other.seconds
+      c == 0 ? @increment <=> other.increment : c
+    end
+  end
 end

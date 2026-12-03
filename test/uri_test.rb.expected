@@ -42,7 +42,7 @@ mongodb://h/?CONNECTTIMEOUTMS=100&appname=lower&AuthSource=ext
   options auth_source='ext' app_name='lower' connect_timeout=0.1
 mongodb://h/?retryWrites=true&w=majority&replicaSet=rs0&readPreference=primary&foo=bar
   servers=h user=nil password=nil database=admin
-  options
+  options replica_set='rs0'
 mongodb://h/?tls=true
   servers=h user=nil password=nil database=admin
   options ssl=true
@@ -59,6 +59,21 @@ mongodb://h/?tls=yes
   | Bad URI: mongodb://h/?tls=yes
   | invalid boolean value for 'tls' or 'ssl'; only 'true' and 'false' are accepted
   | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb://h/?tls=true&tlsCAFile=%2Fetc%2Fssl%2Fca.pem&tlsAllowInvalidHostnames=true
+  servers=h user=nil password=nil database=admin
+  options ssl=true ssl_ca_cert='/etc/ssl/ca.pem' ssl_verify_hostname=false
+mongodb://h/?ssl=true&tlsAllowInvalidCertificates=false
+  servers=h user=nil password=nil database=admin
+  options ssl=true ssl_verify_certificate=true
+mongodb://h/?tls=true&tlsInsecure=true
+  servers=h user=nil password=nil database=admin
+  options ssl=true ssl_verify=false
+mongodb://h/?tls=true&tlsAllowInvalidHostnames=yes
+  servers=h user=nil password=nil database=admin
+  options ssl=true
+mongodb://a:1,b:2,c:3/railyard?replicaSet=rs0
+  servers=a:1,b:2,c:3 user=nil password=nil database=railyard
+  options replica_set='rs0'
 mongodb://[::1]:27019/db
   servers=[::1]:27019 user=nil password=nil database=db
   options

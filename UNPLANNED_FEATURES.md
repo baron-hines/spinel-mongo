@@ -14,8 +14,8 @@ Gaps that do have a plan are not listed here. They are at the end, under
 from the code as it stands today, planned or not.
 
 The driver is still being built. Where an entry describes how the driver
-behaves in a part that hasn't landed yet (TLS, seed lists), it describes
-the design that part is being built to.
+behaves in a part that hasn't landed yet, it describes the design that
+part is being built to.
 
 ## Sessions and transactions
 
@@ -52,7 +52,10 @@ the design that part is being built to.
     This driver doesn't retry. After a network error it drops the
     connection, raises, and opens a new connection for the next command. A
     write may have reached the server before the connection failed, so the
-    caller decides whether to repeat it.
+    caller decides whether to repeat it. The one exception is a command
+    the server refused as not primary, before running it (codes 10107,
+    13435 and 13436): that is sent once more to the primary selected
+    again.
   - **Retryable reads.** The gem also retries a read once (`retry_reads:
     true`). This driver doesn't; the read raises, and the caller can simply
     run it again.
@@ -300,12 +303,6 @@ the design that part is being built to.
 
 These are missing today and have a plan, so they aren't listed above:
 
-- TLS (behind `require "mongo/tls"`) and seed lists of several hosts, in
-  v0.2.0. Seed lists bring `BSON::Timestamp` with them, since every reply
-  from a replica set member carries timestamps (`operationTime` and
-  `$clusterTime`). Until then, a document holding one raises
-  `BSON::Error::UnsupportedType`, and so does `serverStatus` unless it is
-  asked without its `storageEngine` and `wiredTiger` sections.
 - Decimal128 and BSON regular expressions, `find_one_and_update` and the
   other `findAndModify` helpers, and `bulk_write`, once an application
   needs them.

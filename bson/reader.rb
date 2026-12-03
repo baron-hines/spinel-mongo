@@ -43,6 +43,13 @@ module BSON
       v
     end
 
+    def uint32
+      need(4)
+      v = @s.byteslice(@pos, 4).unpack1("L<")
+      @pos += 4
+      v
+    end
+
     def int64
       need(8)
       v = @s.byteslice(@pos, 8).unpack1("q<")
@@ -162,6 +169,9 @@ module BSON
         nil
       elsif t == 0x10
         int32
+      elsif t == 0x11
+        increment = uint32
+        BSON::Timestamp.new(uint32, increment)
       elsif t == 0x12
         int64
       else

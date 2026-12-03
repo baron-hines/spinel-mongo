@@ -16,7 +16,7 @@ and compiled), and a thin transport over Spinel's `sp_net` sockets.
 
 **Status: v0.1.0.** BSON, the wire layer, the connection, SCRAM, the
 client and collection API, `mongodb://` URIs, threads and forks, for one
-server. TLS and seed lists of several hosts come in v0.2.0.
+server. `main` adds TLS and seed lists of several hosts for v0.2.0.
 
 ```ruby
 require "mongo"
@@ -56,9 +56,15 @@ v0.1.0, one server, given as a URI or as `["host:port"]`:
 - One connection per client, shared by threads a round trip at a time,
   and a new one in a forked child.
 
-v0.2.0, planned: TLS through Spinel's bundled `openssl` package (behind
-`require "mongo/tls"`, so programs without TLS don't link libssl), and
-seed lists of several hosts.
+v0.2.0, on `main` and not yet tagged:
+
+- TLS through Spinel's bundled `openssl` package, behind
+  `require "mongo/tls"` so programs without TLS don't link libssl. The
+  server's certificate and hostname are verified against the system's
+  trust store or `tlsCAFile`.
+- Seed lists of several hosts: the client finds a replica set's primary
+  and follows it when it steps down.
+- `BSON::Timestamp`, which every reply from a replica set member carries.
 
 Not planned: sessions and transactions, change streams, GridFS, general
 aggregation, and more. The full list is in
@@ -167,8 +173,7 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
 - Decoding the types below raises `BSON::Error::UnsupportedType`, and
   they have no Ruby classes to encode from: Decimal128 (`BSON::Decimal128`,
   and so Mongoid's `BigDecimal` fields), regular expressions
-  (`BSON::Regexp::Raw`), timestamps (`BSON::Timestamp`), JavaScript with or
-  without scope, MinKey and MaxKey, DBPointer, undefined and the BSON
+  (`BSON::Regexp::Raw`), JavaScript with or without scope, MinKey and MaxKey, DBPointer, undefined and the BSON
   symbol type. A Symbol value is written as a string, as the gem writes
   it by default.
 - No `to_bson`, `from_bson`, `BSON::ByteBuffer` or extended JSON.
@@ -243,18 +248,35 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
 
 **Client and collections**
 
-- `Mongo::Client.new` takes one server, as a `mongodb://` URI or as
-  `["host:port"]`, with the options `database`, `user`, `password`,
-  `auth_source`, `auth_mech` (`:scram256` or `:scram`), `app_name`,
-  `connect_timeout` and `socket_timeout`. Options given beside a URI
-  override its own, as in the gem. The gem's other options are ignored.
+- `Mongo::Client.new` takes a seed list of one or more servers, as a
+  `mongodb://` URI or as `["host:port", ...]`, with the options
+  `database`, `user`, `password`, `auth_source`, `auth_mech` (`:scram256`
+  or `:scram`), `app_name`, `connect_timeout`, `socket_timeout`,
+  `direct_connection`, `replica_set`, and for TLS `ssl`, `ssl_ca_cert`,
+  `ssl_verify`, `ssl_verify_certificate` and `ssl_verify_hostname`.
+  Options given beside a URI override its own, as in the gem. The gem's
+  other options are ignored.
 - A URI is read as the gem reads it, with the gem's `InvalidURI`
   messages. Of its options, `authSource`, `authMechanism`, `appName`,
-  `connectTimeoutMS`, `socketTimeoutMS`, `directConnection`, `tls` and
-  `ssl` are read and the rest are skipped, without the gem's logged
-  warning for ones it doesn't know. `mongodb+srv://` raises `InvalidURI`
-  saying it isn't read yet. Several hosts, `tls=true` and a UNIX socket
-  path raise `ArgumentError`.
+  `connectTimeoutMS`, `socketTimeoutMS`, `directConnection`,
+  `replicaSet`, `tls`, `ssl`, `tlsCAFile`, `tlsInsecure`,
+  `tlsAllowInvalidCertificates` and `tlsAllowInvalidHostnames` are read
+  and the rest are skipped, without the gem's logged warning for ones it
+  doesn't know. `mongodb+srv://` raises `InvalidURI` saying it isn't read
+  yet. A UNIX socket path raises `ArgumentError`.
+- The client picks its server when it first connects, and again after
+  the connection breaks or the server says it is no longer the primary:
+  the seeds in order, then the members earlier `hello` replies named. A
+  standalone server or a replica set's writable primary is used, and a
+  secondary's `hello` names the primary to try next. With
+  `direct_connection` the one seed is used, whatever it is. There is no
+  monitoring thread and no read preference: every command goes to that
+  server.
+- A command the primary refuses as not primary (codes 10107, 13435 and
+  13436, which say it ran nothing) is sent once more to the primary
+  selected again, so a write right after a step-down goes through, as the
+  gem's retryable writes make it. After the other "not primary" codes
+  (11602, 189 and 91) the connection is dropped and the error raised.
 - The gem's checks on credentials are made before connecting, with its
   messages: a mechanism without a user or password, an empty user or
   `authSource`.
@@ -287,8 +309,21 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
   `BulkWriteError` carries the gem's result Hash.
 - `Database#command` returns a `Mongo::Operation::Result` with
   `documents`, `first` and `ok?`. Replies are decoded in full, so a reply
-  that holds a BSON timestamp (some of `serverStatus`'s sections, for
-  example) raises `BSON::Error::UnsupportedType`.
+  that holds a type from the BSON list above raises
+  `BSON::Error::UnsupportedType`.
+
+**TLS**
+
+- TLS needs `require "mongo/tls"` after `require "mongo"`. A client given
+  `tls=true` (or `ssl: true`) without it raises `ArgumentError` naming
+  the require.
+- No client certificates: `tlsCertificateKeyFile` (`ssl_cert`) raises
+  `ArgumentError`, and so `MONGODB-X509` can't be used either. No
+  `tlsCertificateKeyFilePassword`, `tlsCRLFile` or OCSP checks.
+- `tlsAllowInvalidHostnames` also leaves out the server name indication
+  (SNI) the handshake would otherwise carry.
+- A refused handshake raises `NoServerAvailable` at once, with the
+  reason, where the gem keeps trying for `server_selection_timeout`.
 
 ## Spinel notes
 

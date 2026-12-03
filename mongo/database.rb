@@ -35,7 +35,7 @@ module Mongo
       doc = BSON::Document.new
       cmd.each { |k, v| doc[k.to_s] = v }
       doc["$db"] = @name
-      Mongo::Operation::Result.new(@client.server.connection.command(doc))
+      Mongo::Operation::Result.new(@client.server.command(doc))
     end
 
     # The names of the collections, without the system ones, as the gem
@@ -46,9 +46,9 @@ module Mongo
       cmd["cursor"] = BSON::Document.new
       cmd["nameOnly"] = true
       cmd["$db"] = @name
-      conn = @client.server.connection
+      reply = @client.server.command(cmd)
       names = []
-      Mongo::Cursor.new(conn, @name, conn.command(cmd), 0, 0).each do |doc|
+      Mongo::Cursor.new(@client.server.connection, @name, reply, 0, 0).each do |doc|
         n = doc["name"]
         if n.is_a?(String) && !n.start_with?("system.") && !n.include?("$")
           names.push(n)
