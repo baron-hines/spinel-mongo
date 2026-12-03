@@ -18,11 +18,14 @@
 #
 # The server's certificate is checked against the operating system's
 # trust store, or only the CAs in tlsCAFile (ssl_ca_cert), and its name
-# against the host the client connects to. tlsAllowInvalidHostnames
-# (ssl_verify_hostname: false) skips the name, tlsAllowInvalidCertificates
+# against the host the client connects to. tlsAllowInvalidCertificates
 # (ssl_verify_certificate: false) and tlsInsecure (ssl_verify: false)
-# skip both. Client certificates (tlsCertificateKeyFile) aren't
-# supported yet; see UNPLANNED_FEATURES.md.
+# skip both. tlsAllowInvalidHostnames (ssl_verify_hostname: false) is
+# read and changes nothing, as in the gem: the gem skips its own name
+# check, but Ruby's openssl still makes one in the handshake, since the
+# gem sets SSLContext#verify_hostname to VERIFY_NONE, which is 0 and so
+# true. Client certificates (tlsCertificateKeyFile) aren't supported
+# yet; see UNPLANNED_FEATURES.md.
 require "socket"
 require "openssl"
 require "mongo"
@@ -30,10 +33,9 @@ require "mongo"
 module Mongo
   # Opens TLSTransports with one client's TLS options.
   class TLSConnector < Connector
-    def initialize(ca_file, verify_certificate, verify_hostname)
+    def initialize(ca_file, verify_certificate)
       @ca_file = ca_file
       @verify_certificate = verify_certificate
-      @verify_hostname = verify_hostname
     end
 
     # The connector for a client's options, as the gem reads them.
@@ -41,23 +43,16 @@ module Mongo
       unless options[:ssl_cert].nil?
         raise ArgumentError, "spinel-mongo doesn't send client certificates yet (tlsCertificateKeyFile, ssl_cert)"
       end
-      # As the gem reads them: ssl_verify_certificate and
-      # ssl_verify_hostname, each ssl_verify when not given.
+      # As the gem reads it: ssl_verify_certificate, or ssl_verify when
+      # not given. ssl_verify_hostname changes nothing (see above).
       verify = options[:ssl_verify] != false
       cert = options[:ssl_verify_certificate]
-      host = options[:ssl_verify_hostname]
       ca = options[:ssl_ca_cert]
-      Mongo::TLSConnector.new(ca.nil? ? "" : ca.to_s,
-                              cert.nil? ? verify : cert != false,
-                              host.nil? ? verify : host != false)
+      Mongo::TLSConnector.new(ca.nil? ? "" : ca.to_s, cert.nil? ? verify : cert != false)
     end
 
     def open(host, port, connect_timeout, socket_timeout)
       Mongo::TLSTransport.new(host, port, connect_timeout, socket_timeout, self)
-    end
-
-    def verify_hostname?
-      @verify_certificate && @verify_hostname
     end
 
     # A new SSLContext for one connection. Without tlsCAFile the C side
@@ -77,7 +72,7 @@ module Mongo
       else
         ctx.verify_mode = OpenSSL::SSL::VERIFY_NONE
       end
-      ctx.verify_hostname = verify_hostname?
+      ctx.verify_hostname = @verify_certificate
       ctx
     end
 
@@ -104,7 +99,8 @@ module Mongo
       @tls_closed = false
       @sock = TCPSocket.for_fd(@fd)
       @ssl = OpenSSL::SSL::SSLSocket.new(@sock, connector.context)
-      @ssl.hostname = connector.verify_hostname? ? host : ""
+      # The name goes out as SNI, and is checked when the certificate is.
+      @ssl.hostname = host
       @ssl.sync_close = true
       limit = connect_timeout.nil? ? -1.0 : connect_timeout.to_f
       deadline = limit < 0 ? -1.0 : TLSTransport.now + limit

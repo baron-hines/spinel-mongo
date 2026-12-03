@@ -320,8 +320,11 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
 - No client certificates: `tlsCertificateKeyFile` (`ssl_cert`) raises
   `ArgumentError`, and so `MONGODB-X509` can't be used either. No
   `tlsCertificateKeyFilePassword`, `tlsCRLFile` or OCSP checks.
-- `tlsAllowInvalidHostnames` also leaves out the server name indication
-  (SNI) the handshake would otherwise carry.
+- `tlsAllowInvalidHostnames` (`ssl_verify_hostname: false`) is read and
+  changes nothing: the server's name is checked whenever its certificate
+  is. The gem 2.26 does the same, since Ruby's openssl still checks the
+  name in the handshake after the gem turns its own check off. Use
+  `tlsAllowInvalidCertificates` to skip both.
 - A refused handshake raises `NoServerAvailable` at once, with the
   reason, where the gem keeps trying for `server_selection_timeout`.
 

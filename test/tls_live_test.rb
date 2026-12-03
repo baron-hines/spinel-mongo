@@ -2,7 +2,8 @@
 # certificate for the name localhost from a CA made for the test
 # (test/support/tls_certs.sh). A client that trusts that CA connects to
 # localhost, by options and by URI; one that connects to 127.0.0.1 is
-# refused for the name unless it allows invalid hostnames; one that
+# refused for the name, even when it allows invalid hostnames (as the
+# gem refuses it); one that
 # trusts another CA is refused unless it skips verification; one
 # without TLS is refused; and a read past socket_timeout times out over
 # TLS as over TCP. Spinel-only (the committed .expected keeps spin test
