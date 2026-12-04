@@ -6,6 +6,11 @@ in the same pull request as the change.
 
 ## Unreleased
 
+## 0.2.0
+
+TLS and seed lists of several hosts, so a client reaches a replica set's
+primary.
+
 - TLS, behind `require "mongo/tls"`: `Mongo::TLSTransport` over Spinel's
   `openssl` package, with `connect_timeout` bounding the handshake and
   `socket_timeout` each read, and `Mongo::TLSConnector` with the gem's
