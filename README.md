@@ -14,9 +14,9 @@ It is built like its siblings
 client core over an injected transport (so the same tests run under CRuby
 and compiled), and a thin transport over Spinel's `sp_net` sockets.
 
-**Status: v0.1.0.** BSON, the wire layer, the connection, SCRAM, the
-client and collection API, `mongodb://` URIs, threads and forks, for one
-server. `main` adds TLS and seed lists of several hosts for v0.2.0.
+**Status: v0.2.0.** BSON, the wire layer, the connection, SCRAM, the
+client and collection API, `mongodb://` URIs, threads and forks, TLS,
+and seed lists that find a replica set's primary.
 
 ```ruby
 require "mongo"
@@ -56,7 +56,7 @@ v0.1.0, one server, given as a URI or as `["host:port"]`:
 - One connection per client, shared by threads a round trip at a time,
   and a new one in a forked child.
 
-v0.2.0, on `main` and not yet tagged:
+v0.2.0, TLS and replica sets:
 
 - TLS through Spinel's bundled `openssl` package, behind
   `require "mongo/tls"` so programs without TLS don't link libssl. The
@@ -65,6 +65,10 @@ v0.2.0, on `main` and not yet tagged:
 - Seed lists of several hosts: the client finds a replica set's primary
   and follows it when it steps down.
 - `BSON::Timestamp`, which every reply from a replica set member carries.
+
+v0.2.0 is tested against a local `mongod` with TLS and a local
+three-member replica set, not yet against a hosted service such as
+MongoDB Atlas, whose `mongodb+srv://` strings aren't read yet.
 
 Not planned: sessions and transactions, change streams, GridFS, general
 aggregation, and more. The full list is in
@@ -76,7 +80,7 @@ Depend on a release by its tag in `spin.toml`:
 
 ```toml
 [dependencies]
-mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.1.0" }
+mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.2.0" }
 ```
 
 Versions follow SemVer, 0.x until the API settles. Each release is a
