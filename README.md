@@ -107,6 +107,11 @@ CRuby. Live tests can't run under CRuby, since the transport binds
 Spinel's sockets, so their snapshots come from the compiled run and the
 oracle checks them. They need `mongod` on PATH.
 
+`.devcontainer/` has everything the tests need, at CI's versions: Ruby,
+Spinel, `mongod` and the gems. Open the repo in it from VS Code (Dev
+Containers: Reopen in Container), Codespaces or Coder. The first build
+compiles Spinel, so it takes a few minutes.
+
 The oracle checks the snapshots against the reference implementations.
 A flow `test/<flow>_test.rb` with a snapshot has a twin,
 `oracle/<flow>.rb`, that does the same through the `bson` gem (5.2.0) or
