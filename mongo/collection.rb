@@ -6,6 +6,7 @@ require "mongo/wire"
 require "mongo/results"
 require "mongo/cursor"
 require "mongo/view"
+require "mongo/index_view"
 
 module Mongo
   class Collection
@@ -213,6 +214,12 @@ module Mongo
       cmd["$db"] = @database.name
       values = server.command(cmd)["values"]
       values.is_a?(Array) ? values : []
+    end
+
+    # The collection's indexes, to list, create and drop. options:
+    # batch_size, for listing.
+    def indexes(options = {})
+      Mongo::Index::View.new(self, options)
     end
 
     # Drops the collection. A server older than 7.0 answers a collection

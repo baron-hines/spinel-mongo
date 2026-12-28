@@ -6,11 +6,16 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- `Collection#indexes`, a `Mongo::Index::View` with the gem's
+  `create_one`, `create_many`, `drop_one`, `drop_all`, `each` and `to_a`.
+  Indexes take `unique`, `name`, `sparse`, `expire_after` and
+  `background`. For the indexes in the Mongoid census the commands are
+  Mongoid's, byte for byte.
 - A census of the commands Mongoid 9.1.1 sends, `test/mongoid/census.txt`,
   recorded by `oracle/mongoid_census.rb` and replayed by
   `test/mongoid_census_live_test.rb` through this driver and through the
   gem. `test/mongoid/README.md` says what the driver has for each command,
-  option, operator and type, and what comes later. The driver is unchanged.
+  option, operator and type, and what comes later.
 
 ## 0.2.0
 

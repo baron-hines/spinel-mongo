@@ -124,6 +124,21 @@ part is being built to.
     keeps a cursor on a capped collection open and yields documents as
     they are inserted.
 
+- **Other index options.** `create_one` and `create_many` take `unique`,
+  `name`, `sparse`, `expire_after` and `background`, and raise
+  `ArgumentError` for the rest. The gem also has:
+  - **Partial indexes.** `partial_filter_expression` indexes only the
+    documents that match a filter.
+  - **Text, geospatial and wildcard options.** `weights`,
+    `default_language`, `sphere_version`, `bits`, `wildcard_projection`
+    and others that tune those kinds of index.
+  - **`collation`, `hidden`, `storage_engine` and `version`.** How the
+    index compares strings, whether queries use it, and how it is stored.
+  - **Options of the command.** `commit_quorum`, `comment` and
+    `max_time_ms`.
+  - **By hand.** `Database#command` sends a `createIndexes` command with
+    any of these.
+
 ## Connections and topology
 
 - **Server monitoring.**
@@ -306,7 +321,6 @@ These are missing today and have a plan, so they aren't listed above:
 - Decimal128 and BSON regular expressions, `find_one_and_update` and the
   other `findAndModify` helpers, and `bulk_write`, once an application
   needs them.
-- `createIndexes`, `listIndexes` and `dropIndexes`, and `mongodb+srv`
-  URIs, in a later release.
+- `mongodb+srv` URIs, in a later release.
 - A connection pool, if measurement shows one connection per client under
   a Mutex isn't enough.

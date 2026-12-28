@@ -75,9 +75,9 @@ also be sent with `Database#command`, unless it holds a Decimal128.
 | `aggregate` | Yes, for counting: `count_documents` sends this pipeline |
 | `distinct` | Yes: `distinct` |
 | `drop` | Yes: `Collection#drop` |
-| `createIndexes` | Phase 13 |
-| `listIndexes` | Phase 13 |
-| `dropIndexes` | Phase 13. Mongoid names the index by its keys, not its name |
+| `createIndexes` | Yes: `indexes.create_one`, `indexes.create_many` |
+| `listIndexes` | Yes: `indexes.each`, `indexes.to_a` |
+| `dropIndexes` | Yes: `indexes.drop_one`, `indexes.drop_all`. Mongoid names the index by its keys, not its name |
 | `dropDatabase` | No `Database#drop`, and no driver phase adds one. Phase 27, which needs it, can send it with `Database#command` |
 
 ## Options
@@ -110,15 +110,15 @@ Fields of a command, and of the entries in its `updates`, `deletes` and
 | `aggregate.cursor` | Yes, for counting |
 | `distinct.key` | Yes |
 | `distinct.query` | Yes |
-| `createIndexes.indexes` | Phase 13 |
-| `indexes.key` | Phase 13 |
-| `indexes.name` | Phase 13 |
-| `indexes.unique` | Phase 13 |
-| `indexes.sparse` | Phase 13 |
-| `indexes.expireAfterSeconds` | Phase 13 |
-| `indexes.background` | Phase 13 |
-| `listIndexes.cursor` | Phase 13 |
-| `dropIndexes.index` | Phase 13 |
+| `createIndexes.indexes` | Yes |
+| `indexes.key` | Yes |
+| `indexes.name` | Yes |
+| `indexes.unique` | Yes |
+| `indexes.sparse` | Yes |
+| `indexes.expireAfterSeconds` | Yes: `expire_after` |
+| `indexes.background` | Yes |
+| `listIndexes.cursor` | Yes |
+| `dropIndexes.index` | Yes |
 
 ## Operators
 
