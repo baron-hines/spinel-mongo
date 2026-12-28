@@ -70,6 +70,11 @@ v0.2.0 is tested against a local `mongod` with TLS and a local
 three-member replica set, not yet against a hosted service such as
 MongoDB Atlas, whose `mongodb+srv://` strings aren't read yet.
 
+Since v0.2.0, not yet released:
+
+- `Collection#indexes`, with `create_one`, `create_many`, `drop_one`,
+  `drop_all`, `each` and `to_a`.
+
 Not planned: sessions and transactions, change streams, GridFS, general
 aggregation, and more. The full list is in
 [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
@@ -125,6 +130,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `threads_live` | Eight threads insert 1,000 documents each through one client, beside a CPU-bound thread; every insert lands once |
 | `fork_live` | A parent connects, then two forked workers write through the client they inherited, each on its own new connection, and the parent's connection still works after them |
 | `restart_live` | The server restarts between two commands and the second succeeds; while it is down a command raises `NoServerAvailable`, and once it is back the next succeeds |
+| `indexes_live` | `create_one` and `create_many` with each option, the indexes listed in one batch and in several, `drop_one` by name and by keys, `drop_all`, and the failures: a missing collection, a unique index over duplicates, a write one refuses, the same keys under another name, an index that isn't there |
 | `mongoid_census_live` | Every command Mongoid 9.1.1 sends for what Roundhouse will support, sent again through `Database#command`: the same bytes and the same replies, but for three commands that hold a Decimal128 |
 
 The last one replays [`test/mongoid/census.txt`](test/mongoid/census.txt),
@@ -153,7 +159,8 @@ the server side of SCRAM. And `test/client_test.rb`: the client,
 database, collection, view and cursor against a pretend `mongod` with
 small limits, with the commands each method sends, `insert_many` split by
 batch and message size, cursors closed after a limit or a `break`, write
-errors, a connection opened again after it breaks or the server
+errors, the index commands byte for byte against those Mongoid sent in the
+census, a connection opened again after it breaks or the server
 restarts, and clients made from URI strings. And
 `test/object_id_threads_test.rb`: 160,000 ObjectIds drawn by eight
 threads at once, all distinct.
@@ -308,13 +315,23 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
 - `Database` has `command`, `[]` and `collection_names`. `Collection` has
   `find`, `insert_one`, `insert_many`, `update_one`, `update_many`,
   `replace_one`, `delete_one`, `delete_many`, `count_documents`,
-  `estimated_document_count`, `distinct` and `drop`. The write methods
+  `estimated_document_count`, `distinct`, `drop` and `indexes`. The write
+  methods
   take `upsert` and `ordered`, but no write concern, collation, hint,
   array filters or `bypass_document_validation`.
 - `find` returns a `Collection::View` with `sort`, `limit`, `skip`,
   `projection`, `batch_size`, `each`, `first`, `to_a` and
   `count_documents`. It isn't `Enumerable`, so `map` and the rest go
   through `to_a`. `each` without a block doesn't return an enumerator.
+- `indexes` returns a `Mongo::Index::View` with `create_one`,
+  `create_many`, `drop_one`, `drop_all`, `each` and `to_a`, and takes
+  `batch_size`. It has no `get` and isn't `Enumerable`. The index options
+  are `unique`, `name`, `sparse`, `expire_after` (or
+  `expire_after_seconds`) and `background`; any other raises
+  `ArgumentError`, where the gem sends it. `create_many` takes one Array
+  of specs, not a list of arguments, and no options for the command
+  (`commit_quorum`, `comment`). An empty Array or a spec without a key
+  raises `ArgumentError`.
 - A cursor left before its end (a `break` or a raise in the block,
   `first`, or a `limit` reached) is closed with `killCursors` at once. The
   gem leaves it open on the server until Ruby collects the cursor object.

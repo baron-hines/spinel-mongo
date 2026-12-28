@@ -224,6 +224,90 @@ rescue Mongo::Error::OperationFailure => e
 end
 show_log(m)
 
+puts "-- indexes"
+# The census's index commands, from Mongoid's create_indexes and
+# remove_indexes, as step => [command name, hex] pairs in order.
+census = []
+File.read("test/mongoid/census.txt").split("\n").each do |line|
+  step, name, hex = line.split(" ")
+  census.push([step.to_s, name.to_s, hex.to_s]) if ["createIndexes", "listIndexes", "dropIndexes"].include?(name)
+end
+
+# A census command as the driver sends it: the same bytes with $db, which
+# the census leaves out, as the last field.
+def census_hex(hex, db)
+  body = [hex].pack("H*")
+  tail = "\x02$db\x00".b + [db.bytesize + 1].pack("l<") + db.b + "\x00\x00".b
+  size = body.bytesize - 1 + tail.bytesize
+  ([size].pack("l<") + body.byteslice(4, body.bytesize - 5) + tail).unpack1("H*")
+end
+
+def same_as_mongoid(label, m, entry)
+  same = m.last_body.unpack1("H*") == census_hex(entry[2], "railyard")
+  puts label + " sends Mongoid's " + entry[0] + " " + entry[1] + ": " + same.to_s
+end
+
+trains = coll.client[:trains]
+shipments = coll.client[:shipments]
+# What Mongoid passes to create_one for the census's index macros: its
+# background default, then the macro's options.
+specs = [
+  [trains, { number: 1 }, { background: false, unique: true }],
+  [shipments, { name: 1, rate: -1 }, { background: false, name: "by_name_and_rate", sparse: true }],
+  [shipments, { departs_at: 1 }, { background: false, expire_after: 315_360_000 }],
+  [shipments, { train_id: 1 }, { background: true }],
+  [trains, { number: 1 }, { background: false, unique: true }]
+]
+creates = census.select { |e| e[1] == "createIndexes" }
+puts "census createIndexes " + creates.length.to_s + ", specs " + specs.length.to_s
+i = 0
+while i < specs.length
+  c, keys, opts = specs[i]
+  r = c.indexes.create_one(keys, opts)
+  same_as_mongoid("create_one", m, creates[i])
+  puts "  " + r.class.to_s + " ok?=" + r.ok?.to_s + " numIndexesAfter=" + r.first["numIndexesAfter"].to_s if i == 0
+  whole = { key: keys }
+  opts.each { |k, v| whole[k] = v }
+  c.indexes.create_many([whole])
+  same_as_mongoid("create_many", m, creates[i])
+  i += 1
+end
+trains.indexes.to_a
+same_as_mongoid("to_a", m, census.select { |e| e[1] == "listIndexes" }[0])
+trains.indexes.drop_one({ "number" => 1 })
+same_as_mongoid("drop_one", m, census.select { |e| e[1] == "dropIndexes" }[0])
+puts "drop_all nIndexesWas=" + trains.indexes.drop_all.first["nIndexesWas"].to_s + " left " + trains.indexes.to_a.length.to_s
+m.log.clear
+shipments.indexes.create_many([{ key: { "a" => 1 }, name: "first" }, { "key" => { b: 1, "c" => -1 }, "expire_after_seconds" => 60 },
+                               { key: { "d" => "text" }, name: nil, sparse: true }])
+shipments.indexes(batch_size: 2).each do |ix|
+  puts "index " + ix["name"] + " " + ix.keys.join(",") + " expireAfterSeconds=" + ix["expireAfterSeconds"].inspect
+end
+shipments.indexes(batch_size: 1).each { |ix| break if ix["name"] == "first" }
+puts "a block that breaks: open cursors " + m.open_cursors.to_s
+shipments.indexes.drop_one("first")
+puts "after drop_one " + shipments.indexes.to_a.map { |ix| ix["name"] }.join(",")
+begin
+  shipments.indexes.drop_one("first")
+rescue Mongo::Error::OperationFailure => e
+  failure("drop_one again", e)
+end
+show_log(m)
+begin
+  shipments.indexes.drop_one("*")
+rescue Mongo::Error::MultiIndexDrop => e
+  failure("drop_one *", e)
+end
+[["an unknown option", [{ key: { a: 1 }, partial_filter_expression: { a: 1 } }]], ["no key", [{ unique: true }]], ["no specs", []]].each do |t|
+  begin
+    shipments.indexes.create_many(t[1])
+    puts t[0] + ": no error"
+  rescue ArgumentError => e
+    failure(t[0], e)
+  end
+end
+puts "nothing sent: " + m.log.length.to_s
+
 puts "-- broken connection"
 m.close_next = true
 begin

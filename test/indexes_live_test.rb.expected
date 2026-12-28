@@ -1,0 +1,20 @@
+a missing collection: Mongo::Error::OperationFailure code=26 NamespaceNotFound
+create_one Mongo::Operation::Result 1 to 2
+again 2 to 2
+create_many 2 to 5
+each
+  _id_: _id=1
+  number_1: number=1 unique=true background=false
+  by_name_and_rate: name=1 rate=-1 sparse=true background=false
+  departs_at_1: departs_at=1 expireAfterSeconds=3600
+  train_id_1: train_id=1 background=true
+batch_size 2: 5 indexes, getMores 2
+a duplicate number: Mongo::Error::OperationFailure code=11000 
+the same keys, another name: Mongo::Error::OperationFailure code=85 IndexOptionsConflict
+drop_one by name 5, left _id_,departs_at_1,number_1,train_id_1
+drop_one by keys 4, left _id_,number_1,train_id_1
+drop_one of none: Mongo::Error::OperationFailure code=27 IndexNotFound
+drop_one *: Mongo::Error::MultiIndexDrop Passing '*' to #drop_one would cause all indexes to be dropped. Please use #drop_all
+drop_all true, left _id_
+unique over duplicates: Mongo::Error::OperationFailure code=11000 DuplicateKey
+left _id_

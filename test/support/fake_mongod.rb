@@ -1,7 +1,8 @@
 # A pretend mongod for the dual-runtime client tests: one collection's
 # documents in memory, enough of find, getMore, killCursors, insert,
-# update, delete, aggregate, count, distinct, drop and listCollections to
-# drive the collection API, and a log of every command it is sent. It can
+# update, delete, aggregate, count, distinct, drop, listCollections and
+# the index commands to drive the collection API, a log of every command
+# it is sent, and the bytes of the last one. It can
 # be restarted, which closes every connection to it, and made a replica
 # set member, primary or not; a member that isn't the primary refuses
 # every command but hello with NotWritablePrimary. Its
@@ -16,6 +17,8 @@ class FakeMongod
     @max_batch = max_batch
     @docs = []
     @log = []
+    @last_body = "".b
+    @indexes = []
     @cursors = {}
     @cursor_names = {}
     @next_cursor = 1000
@@ -58,6 +61,15 @@ class FakeMongod
 
   def log
     @log
+  end
+
+  # The last command's document, as the raw BSON bytes it came in.
+  def last_body
+    @last_body
+  end
+
+  def last_body=(bytes)
+    @last_body = bytes
   end
 
   def opens
@@ -242,6 +254,21 @@ class FakeMongod
       names = [{ "name" => "locomotives" }, { "name" => "system.views" }, { "name" => "tenders" }]
       return cursor_reply(cmd["$db"].to_s + ".$cmd.listCollections", names, 1, "firstBatch")
     end
+    if name == "createIndexes"
+      before = @indexes.length
+      cmd["indexes"].each { |ix| @indexes.push(ix) }
+      return { "numIndexesBefore" => before, "numIndexesAfter" => @indexes.length, "ok" => 1.0 }
+    end
+    return cursor_reply(ns, @indexes, cmd["cursor"]["batchSize"].to_i, "firstBatch") if name == "listIndexes"
+    if name == "dropIndexes"
+      wanted = cmd["index"]
+      before = @indexes.length
+      kept = []
+      @indexes.each { |ix| kept.push(ix) unless wanted == "*" || ix["name"] == wanted || ix["key"] == wanted }
+      return fail(27, "IndexNotFound", "index not found with name [" + wanted.to_s + "]") if wanted != "*" && kept.length == before
+      @indexes = kept
+      return { "nIndexesWas" => before, "ok" => 1.0 }
+    end
     return { "ok" => 1.0 } if name == "ping"
     fail(59, "CommandNotFound", "no such command: '" + name + "'")
   end
@@ -274,6 +301,7 @@ class FakeTransport
     p.try_next
     seq = []
     p.seq_docs.each { |raw| seq.push(BSON.decode(raw)) }
+    @mongod.last_body = p.body
     reply = @mongod.handle(p.document, p.seq_id, seq)
     op = Mongo::Wire.op_msg(1, reply)
     @queue.push(op.byteslice(0, 8) + [p.request_id].pack("l<") + op.byteslice(12, op.bytesize - 12))
