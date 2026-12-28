@@ -6,6 +6,7 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- A dev container, `.devcontainer/`, with what CI installs.
 - `Collection#indexes`, a `Mongo::Index::View` with the gem's
   `create_one`, `create_many`, `drop_one`, `drop_all`, `each` and `to_a`.
   Indexes take `unique`, `name`, `sparse`, `expire_after` and

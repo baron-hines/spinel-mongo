@@ -1,0 +1,10 @@
+// The environment CI tests in: Ruby, Spinel at the pinned commit, mongod and
+// the real gems. For VS Code's Dev Containers, Codespaces, or Coder.
+{
+  "name": "spinel-mongo",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "dev",
+  // Mongoid, for the oracle's census only, away from the other lanes' gems.
+  "containerEnv": { "BUNDLE_PATH": "/home/dev/oracle-gems" },
+  "postCreateCommand": "BUNDLE_GEMFILE=oracle/Gemfile BUNDLE_FROZEN=true bundle install --jobs 4"
+}
