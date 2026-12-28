@@ -11,10 +11,15 @@
 # starts its own mongod on $ORACLE_PORT with a throwaway --dbpath and
 # stops it on exit. auth_live starts another, with --auth, on the port
 # after it, and restart_live one it can restart on the port after that.
+#
+# Last, the Mongoid census is recorded again and must equal the committed
+# test/mongoid/census.txt, and test/mongoid/README.md must list what is in
+# it. That needs Bundler and the gems in oracle/Gemfile, Mongoid's among
+# them; no other flow loads them.
 
 ORACLE_PORT=${ORACLE_PORT:-27217}
 OUTDIR=build/oracle
-FLOWS="bson_encode bson_decode bson_malformed wire_msg connection_live auth_live crud_live cursors_live bulk_live uri threads_live fork_live restart_live tls_live replica_set_live"
+FLOWS="bson_encode bson_decode bson_malformed wire_msg connection_live auth_live crud_live cursors_live bulk_live uri threads_live fork_live restart_live tls_live replica_set_live mongoid_census_live"
 
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR/db"
@@ -48,6 +53,18 @@ for flow in $FLOWS; do
     fails=$((fails + 1))
   fi
 done
+
+ran=$((ran + 1))
+if BUNDLE_GEMFILE=oracle/Gemfile bundle exec ruby oracle/mongoid_census.rb \
+     $((ORACLE_PORT + 7)) "$OUTDIR/census.txt" > "$OUTDIR/mongoid_census.diff" 2>&1 &&
+   diff test/mongoid/census.txt "$OUTDIR/census.txt" > "$OUTDIR/mongoid_census.diff" 2>&1 &&
+   ruby oracle/mongoid_census_readme.rb > "$OUTDIR/mongoid_census.diff" 2>&1; then
+  echo "ok   mongoid_census"
+  rm -f "$OUTDIR/mongoid_census.diff"
+else
+  echo "FAIL mongoid_census (see $OUTDIR/mongoid_census.diff)"
+  fails=$((fails + 1))
+fi
 
 echo "$((ran - fails))/$ran flows match the gems"
 [ $fails -eq 0 ]

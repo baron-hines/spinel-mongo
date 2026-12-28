@@ -1,0 +1,251 @@
+create_indexes_train createIndexes: numIndexesBefore: 1, numIndexesAfter: 2, createdCollectionAutomatically: true, ok: 1.0
+create_indexes_shipment createIndexes: numIndexesBefore: 1, numIndexesAfter: 2, createdCollectionAutomatically: true, ok: 1.0
+create_indexes_shipment createIndexes: numIndexesBefore: 2, numIndexesAfter: 3, createdCollectionAutomatically: false, ok: 1.0
+create_indexes_shipment createIndexes: numIndexesBefore: 3, numIndexesAfter: 4, createdCollectionAutomatically: false, ok: 1.0
+train_create insert: n: 1, ok: 1.0
+train_create_second insert: n: 1, ok: 1.0
+train_create_duplicate insert: OperationFailure code=11000 code_name=
+train_new_save insert: n: 1, ok: 1.0
+create_every_type insert: n: 1, ok: 1.0
+create_defaults insert: n: 1, ok: 1.0
+create_explicit_nil insert: n: 1, ok: 1.0
+create_out_of_order insert: n: 1, ok: 1.0
+create_from_form find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
+create_from_form insert: n: 1, ok: 1.0
+create_int64 insert: n: 1, ok: 1.0
+create_int32_max insert: n: 1, ok: 1.0
+create_invalid: nothing sent
+create_by_train_id find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
+create_by_train_id insert: n: 1, ok: 1.0
+create_no_train: nothing sent
+update_one_field update: n: 1, nModified: 1, ok: 1.0
+update_blanked update: n: 1, nModified: 1, ok: 1.0
+update_blanked_string update: n: 1, nModified: 1, ok: 1.0
+update_set_and_blank update: n: 1, nModified: 1, ok: 1.0
+update_nothing: nothing sent
+update_invalid: nothing sent
+reload find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, depot_id: id3, tags: ["bulk", 7, null], manifest: {wagons: 12, crew: {lead: "Ada"}}, wb: "WB-1", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+save_array_and_hash find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+save_array_and_hash update: n: 1, nModified: 1, ok: 1.0
+update_alias update: n: 1, nModified: 1, ok: 1.0
+remove_attribute update: n: 1, nModified: 1, ok: 1.0
+destroy insert: n: 1, ok: 1.0
+destroy delete: n: 1, ok: 1.0
+delete insert: n: 1, ok: 1.0
+delete delete: n: 1, ok: 1.0
+all find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+all_batches find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: <cursor>, ns: "census.shipments"}, ok: 1.0
+all_batches getMore: cursor: {nextBatch: [{_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: <cursor>, ns: "census.shipments"}, ok: 1.0
+all_batches getMore: cursor: {nextBatch: [{_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: <cursor>, ns: "census.shipments"}, ok: 1.0
+all_batches getMore: cursor: {nextBatch: [{_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: <cursor>, ns: "census.shipments"}, ok: 1.0
+all_batches getMore: cursor: {nextBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+find find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+find_string find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+find_two find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+find_unknown find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+find_malformed find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+find_by find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+find_by_unknown find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+where_equal find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_two_fields find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_chained find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_nil find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_alias find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_time find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_date find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_array_member find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_hash_path find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_train find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_gt find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_gt find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_gte find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_gte find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_lt find: cursor: {firstBatch: [{_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_lt find: cursor: {firstBatch: [{_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_lte find: cursor: {firstBatch: [{_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_lte find: cursor: {firstBatch: [{_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_ne find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_ne find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+where_range_hash find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_in find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+symbol_nin find: cursor: {firstBatch: [{_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_in find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+method_nin find: cursor: {firstBatch: [{_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+order find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+order_by find: cursor: {firstBatch: [{_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+order_by_two find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+limit find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+skip find: cursor: {firstBatch: [{_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id10, name: "Sand", weight_tons: 2147483647, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+skip_and_limit find: cursor: {firstBatch: [{_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+first find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+first_ordered find: cursor: {firstBatch: [{_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+first_filtered find: cursor: {firstBatch: [{_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+first_two find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+first_none find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+last find: cursor: {firstBatch: [{_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+last_ordered find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+count aggregate: cursor: {firstBatch: [{_id: 1, n: 8}], id: 0, ns: "census.shipments"}, ok: 1.0
+count_filtered aggregate: cursor: {firstBatch: [{_id: 1, n: 1}], id: 0, ns: "census.shipments"}, ok: 1.0
+count_none aggregate: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+exists find: cursor: {firstBatch: [{_id: id2}], id: 0, ns: "census.shipments"}, ok: 1.0
+exists_filtered find: cursor: {firstBatch: [{_id: id2}], id: 0, ns: "census.shipments"}, ok: 1.0
+exists_id find: cursor: {firstBatch: [{_id: id2}], id: 0, ns: "census.shipments"}, ok: 1.0
+exists_none find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+pluck find: cursor: {firstBatch: [{_id: id2, name: "Coal"}, {_id: id5, name: "Steel"}, {_id: id6, name: "Grain"}, {_id: id7, name: "Oats"}, {_id: id8, name: "Hay"}, {_id: id9, name: "Ore"}, {_id: id10, name: "Sand"}, {_id: id11, name: "Salt"}], id: 0, ns: "census.shipments"}, ok: 1.0
+pluck_two find: cursor: {firstBatch: [{_id: id2, name: "Coal", weight_tons: 130}, {_id: id6, name: "Grain"}, {_id: id8, name: "Hay", weight_tons: null}, {_id: id7, name: "Oats"}, {_id: id9, name: "Ore", weight_tons: 2147483648}, {_id: id11, name: "Salt", weight_tons: 5}, {_id: id10, name: "Sand", weight_tons: 2147483647}, {_id: id5, name: "Steel"}], id: 0, ns: "census.shipments"}, ok: 1.0
+pluck_missing find: cursor: {firstBatch: [{_id: id2, rate: null}, {_id: id5}, {_id: id6, rate: null}, {_id: id7, rate: 1.5}, {_id: id8, rate: null}, {_id: id9}, {_id: id10}, {_id: id11}], id: 0, ns: "census.shipments"}, ok: 1.0
+distinct distinct: values: ["Coal", "Grain", "Hay", "Oats", "Ore", "Salt", "Sand", "Steel"], ok: 1.0
+distinct_filtered distinct: values: [null, 5, 2147483647, 2147483648], ok: 1.0
+delete_all_filtered delete: n: 1, ok: 1.0
+destroy_all_filtered find: cursor: {firstBatch: [{_id: id9, name: "Ore", weight_tons: 2147483648, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+destroy_all_filtered delete: n: 1, ok: 1.0
+embedded_create_with_parent insert: n: 1, ok: 1.0
+embedded_push update: n: 1, nModified: 1, ok: 1.0
+embedded_push_method update: n: 1, nModified: 1, ok: 1.0
+embedded_push_two update: n: 1, nModified: 1, ok: 1.0
+embedded_push_two update: n: 1, nModified: 1, ok: 1.0
+embedded_create update: n: 1, nModified: 1, ok: 1.0
+embedded_build_save_parent update: n: 1, nModified: 1, ok: 1.0
+embedded_build_two_save_parent update: n: 1, nModified: 1, ok: 1.0
+embedded_build_save_child update: n: 1, nModified: 1, ok: 1.0
+embedded_update_child update: n: 1, nModified: 1, ok: 1.0
+embedded_update_child update: n: 1, nModified: 1, ok: 1.0
+embedded_blank_child_field update: n: 1, nModified: 1, ok: 1.0
+embedded_blank_child_field update: n: 1, nModified: 1, ok: 1.0
+embedded_change_save_parent update: n: 1, nModified: 1, ok: 1.0
+embedded_change_two_save_parent update: n: 1, nModified: 1, ok: 1.0
+embedded_change_parent_and_child update: n: 1, nModified: 1, ok: 1.0
+embedded_change_and_add update: n: 1, nModified: 1, ok: 1.0
+embedded_change_and_add update: n: 1, nModified: 1, ok: 1.0
+embedded_destroy_child update: n: 1, nModified: 1, ok: 1.0
+embedded_destroy_child update: n: 1, nModified: 1, ok: 1.0
+embedded_delete update: n: 1, nModified: 1, ok: 1.0
+embedded_find_and_where: nothing sent
+embedded_query find: cursor: {firstBatch: [{_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>, inspections: [{_id: id12, inspector: "Annie", passed: true}, {_id: id13, inspector: "Di"}, {_id: id14, inspector: "Ed", passed: true}, {_id: id15, inspector: "Flo"}, {_id: id16, inspector: "Gus"}, {_id: id17, inspector: "Hal"}, {_id: id18, inspector: "Ivy"}, {_id: id19, inspector: "Jo"}], cargo: "beams"}], id: 0, ns: "census.shipments"}, ok: 1.0
+embedded_destroy_all_filtered update: n: 1, nModified: 1, ok: 1.0
+embedded_destroy_all_filtered update: n: 1, nModified: 1, ok: 1.0
+embedded_delete_all_filtered update: n: 1, nModified: 1, ok: 1.0
+embedded_replace update: n: 1, nModified: 1, ok: 1.0
+embedded_replace update: n: 1, nModified: 1, ok: 1.0
+nested_add update: n: 1, nModified: 1, ok: 1.0
+nested_change update: n: 1, nModified: 1, ok: 1.0
+nested_remove update: n: 1, nModified: 1, ok: 1.0
+nested_remove_two update: n: 1, nModified: 1, ok: 1.0
+nested_remove_two update: n: 1, nModified: 1, ok: 1.0
+nested_add_change_remove update: n: 1, nModified: 1, ok: 1.0
+nested_add_change_remove update: n: 1, nModified: 1, ok: 1.0
+nested_add_change_remove update: n: 1, nModified: 1, ok: 1.0
+nested_create_parent insert: n: 1, ok: 1.0
+embedded_clear update: n: 1, nModified: 1, ok: 1.0
+embeds_one_create insert: n: 1, ok: 1.0
+embeds_one_change update: n: 1, nModified: 1, ok: 1.0
+embeds_one_replace update: n: 1, nModified: 1, ok: 1.0
+embeds_one_remove update: n: 1, nModified: 1, ok: 1.0
+embeds_one_build update: n: 1, nModified: 1, ok: 1.0
+embeds_one_destroy update: n: 1, nModified: 1, ok: 1.0
+belongs_to_load find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+belongs_to_load find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+belongs_to_assign update: n: 1, nModified: 1, ok: 1.0
+belongs_to_assign_id find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+belongs_to_assign_id update: n: 1, nModified: 1, ok: 1.0
+has_many_load find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_many_load find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>, cargo: "rails"}], id: 0, ns: "census.shipments"}, ok: 1.0
+has_many_count find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_many_count aggregate: cursor: {firstBatch: [{_id: 1, n: 2}], id: 0, ns: "census.shipments"}, ok: 1.0
+has_many_where find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_many_where find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+has_many_create find: cursor: {firstBatch: [{_id: id20, number: "4472"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_many_create insert: n: 1, ok: 1.0
+has_many_push find: cursor: {firstBatch: [{_id: id20, number: "4472"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_many_push insert: n: 1, ok: 1.0
+has_one_load find: cursor: {firstBatch: [{_id: id20, number: "4472"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_one_load find: cursor: {firstBatch: [{_id: id21, name: "Slate", inspections: [{_id: id22, inspector: "Quin", passed: true}], train_id: id20, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+has_one_assign find: cursor: {firstBatch: [{_id: id20, number: "4472"}], id: 0, ns: "census.trains"}, ok: 1.0
+has_one_assign find: cursor: {firstBatch: [{_id: id21, name: "Slate", inspections: [{_id: id22, inspector: "Quin", passed: true}], train_id: id20, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+has_one_assign delete: n: 1, ok: 1.0
+has_one_assign insert: n: 1, ok: 1.0
+nested_referenced_add insert: n: 1, ok: 1.0
+nested_referenced_add find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_add insert: n: 1, ok: 1.0
+nested_referenced_add insert: n: 1, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id23, name: "One", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id23}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id23, name: "One", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove update: n: 1, nModified: 1, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id23, name: "Uno", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id25}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove find: cursor: {firstBatch: [{_id: id25, name: "Two", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+nested_referenced_change_remove delete: n: 1, ok: 1.0
+includes_belongs_to find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>, cargo: "rails"}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id26, name: "Glass", train_id: id1, inspections: [{_id: id27, inspector: "Ann", passed: true}, {_id: id28, inspector: "Bo"}], hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id29, name: "Tin", train_id: id20, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id30, name: "Zinc", hazardous: false, wb: "WB-0", train_id: id20, updated_at: <time>, created_at: <time>}, {_id: id31, name: "Only", train_id: id20}, {_id: id23, name: "Uno", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+includes_belongs_to find: cursor: {firstBatch: [{_id: id4, number: "4014"}, {_id: id1, number: "4468"}, {_id: id20, number: "4472"}, {_id: id24, number: "5000"}], id: 0, ns: "census.trains"}, ok: 1.0
+includes_has_many find: cursor: {firstBatch: [{_id: id4, number: "4014"}, {_id: id1, number: "4468"}, {_id: id20, number: "4472"}, {_id: id24, number: "5000"}], id: 0, ns: "census.trains"}, ok: 1.0
+includes_has_many find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}, {_id: id5, name: "Steel", train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>, cargo: "rails"}, {_id: id6, name: "Grain", cargo: null, rate: null, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id7, rate: 1.5, cargo: "oats", name: "Oats", train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id8, name: "Hay", cargo: "", weight_tons: null, hazardous: false, rate: null, train_id: id1, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id11, name: "Salt", weight_tons: 5, train_id: id1, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id26, name: "Glass", train_id: id1, inspections: [{_id: id27, inspector: "Ann", passed: true}, {_id: id28, inspector: "Bo"}], hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id29, name: "Tin", train_id: id20, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}, {_id: id30, name: "Zinc", hazardous: false, wb: "WB-0", train_id: id20, updated_at: <time>, created_at: <time>}, {_id: id31, name: "Only", train_id: id20}, {_id: id23, name: "Uno", train_id: id24}], id: 0, ns: "census.shipments"}, ok: 1.0
+includes_filtered find: cursor: {firstBatch: [{_id: id2, name: "Coal", cargo: null, weight_tons: 130, hazardous: true, rate: null, departs_at: <time>, arrives_at: <time>, packed_on: <time>, tags: ["bulk", 7, null, "late"], manifest: {wagons: 13, crew: {lead: "Ada"}}, wb: "WB-2", train_id: id4, updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+includes_filtered find: cursor: {firstBatch: [{_id: id4, number: "4014"}], id: 0, ns: "census.trains"}, ok: 1.0
+uniqueness_create find: cursor: {firstBatch: [], id: 0, ns: "census.trains"}, ok: 1.0
+uniqueness_create insert: n: 1, ok: 1.0
+uniqueness_taken find: cursor: {firstBatch: [{_id: id32}], id: 0, ns: "census.trains"}, ok: 1.0
+uniqueness_update find: cursor: {firstBatch: [{_id: id32, number: "9000"}], id: 0, ns: "census.trains"}, ok: 1.0
+uniqueness_update find: cursor: {firstBatch: [], id: 0, ns: "census.trains"}, ok: 1.0
+uniqueness_update update: n: 1, nModified: 1, ok: 1.0
+dependent_restrict_error_train find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_restrict_error_train find: cursor: {firstBatch: [{_id: id6}], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_restrict_error_none insert: n: 1, ok: 1.0
+dependent_restrict_error_none find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_restrict_error_none delete: n: 1, ok: 1.0
+dependent_destroy_setup insert: n: 1, ok: 1.0
+dependent_destroy_setup insert: n: 1, ok: 1.0
+dependent_destroy_setup insert: n: 1, ok: 1.0
+dependent_destroy find: cursor: {firstBatch: [{_id: id33, number: "100"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_destroy find: cursor: {firstBatch: [{_id: id34, name: "Load 0", train_id: id33}, {_id: id35, name: "Load 1", train_id: id33}], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_destroy delete: n: 1, ok: 1.0
+dependent_destroy delete: n: 1, ok: 1.0
+dependent_destroy delete: n: 1, ok: 1.0
+dependent_destroy_none insert: n: 1, ok: 1.0
+dependent_destroy_none find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_destroy_none delete: n: 1, ok: 1.0
+dependent_delete_all_setup insert: n: 1, ok: 1.0
+dependent_delete_all_setup insert: n: 1, ok: 1.0
+dependent_delete_all_setup insert: n: 1, ok: 1.0
+dependent_delete_all find: cursor: {firstBatch: [{_id: id36, number: "101"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_delete_all delete: n: 2, ok: 1.0
+dependent_delete_all delete: n: 1, ok: 1.0
+dependent_delete_all_none insert: n: 1, ok: 1.0
+dependent_delete_all_none delete: n: 0, ok: 1.0
+dependent_delete_all_none delete: n: 1, ok: 1.0
+dependent_nullify_setup insert: n: 1, ok: 1.0
+dependent_nullify_setup insert: n: 1, ok: 1.0
+dependent_nullify_setup insert: n: 1, ok: 1.0
+dependent_nullify find: cursor: {firstBatch: [{_id: id37, number: "102"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_nullify update: n: 2, nModified: 2, ok: 1.0
+dependent_nullify delete: n: 1, ok: 1.0
+dependent_nullify_none insert: n: 1, ok: 1.0
+dependent_nullify_none update: n: 0, nModified: 0, ok: 1.0
+dependent_nullify_none delete: n: 1, ok: 1.0
+dependent_restrict_exception find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_restrict_exception find: cursor: {firstBatch: [{_id: id6}], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_restrict_exception_none insert: n: 1, ok: 1.0
+dependent_restrict_exception_none find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_restrict_exception_none delete: n: 1, ok: 1.0
+dependent_has_one insert: n: 1, ok: 1.0
+dependent_has_one insert: n: 1, ok: 1.0
+dependent_has_one find: cursor: {firstBatch: [{_id: id38, number: "400"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_has_one find: cursor: {firstBatch: [{_id: id39, name: "Lone", train_id: id38}], id: 0, ns: "census.shipments"}, ok: 1.0
+dependent_has_one delete: n: 1, ok: 1.0
+dependent_has_one delete: n: 1, ok: 1.0
+dependent_delete_skips find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
+dependent_delete_skips delete: n: 1, ok: 1.0
+decimal_create insert: not replayed (Decimal128, Phase 14)
+decimal_find find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
+decimal_where find: not replayed (Decimal128, Phase 14)
+decimal_update update: not replayed (Decimal128, Phase 14)
+decimal_blank update: n: 0, nModified: 0, ok: 1.0
+remove_indexes listIndexes: cursor: {id: 0, ns: "census.trains", firstBatch: [{v: 2, key: {_id: 1}, name: "_id_"}, {v: 2, key: {number: 1}, name: "number_1", background: false, unique: true}]}, ok: 1.0
+remove_indexes dropIndexes: nIndexesWas: 2, ok: 1.0
+create_indexes_over_duplicates insert: n: 1, ok: 1.0
+create_indexes_over_duplicates insert: n: 1, ok: 1.0
+create_indexes_over_duplicates createIndexes: OperationFailure code=11000 code_name=DuplicateKey
+delete_all delete: n: 6, ok: 1.0
+drop_collection drop: nIndexesWas: 1, ns: "census.trains", ok: 1.0
+drop_database dropDatabase: ok: 1.0
+242 commands replayed, 3 not

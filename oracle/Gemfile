@@ -1,0 +1,11 @@
+# The gems of the oracle's Mongoid census, and of nothing else: the other
+# flows, the tests and the examples run without Bundler. mongo and bson
+# are the versions the driver is a port of; Mongoid must not move them.
+# Install outside the checkout, since spin compiles what is under it:
+#   BUNDLE_GEMFILE=oracle/Gemfile BUNDLE_PATH=$HOME/.cache/spinel-mongo-oracle-gems bundle install
+source "https://rubygems.org"
+
+gem "bson", "5.2.0"
+gem "mongo", "2.26.0"
+gem "mongoid", "9.1.1"
+gem "activemodel", "8.1.4"
