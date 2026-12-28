@@ -53,6 +53,13 @@ jobs:
           gem install --no-document bson -v 5.2.0
           gem install --no-document mongo -v 2.26.0
 
+      - name: Mongoid, for the oracle's census only
+        # Outside the checkout, as spin compiles what is under it, and
+        # away from the gems the other lanes load.
+        run: |
+          echo "BUNDLE_PATH=$RUNNER_TEMP/oracle-gems" >> "$GITHUB_ENV"
+          BUNDLE_GEMFILE=oracle/Gemfile BUNDLE_FROZEN=true BUNDLE_PATH="$RUNNER_TEMP/oracle-gems" bundle install --jobs 4
+
       - name: Put mongod on PATH
         run: |
           id=$(docker create "$MONGODB_IMAGE")
@@ -102,6 +109,7 @@ jobs:
           ruby -v
           mongod --version | head -1
           gem list '^(bson|mongo)$'
+          BUNDLE_GEMFILE=oracle/Gemfile bundle list | grep -E ' (bson|mongo|mongoid) '
 
       - name: spin test
         run: spin test

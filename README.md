@@ -125,6 +125,19 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `threads_live` | Eight threads insert 1,000 documents each through one client, beside a CPU-bound thread; every insert lands once |
 | `fork_live` | A parent connects, then two forked workers write through the client they inherited, each on its own new connection, and the parent's connection still works after them |
 | `restart_live` | The server restarts between two commands and the second succeeds; while it is down a command raises `NoServerAvailable`, and once it is back the next succeeds |
+| `mongoid_census_live` | Every command Mongoid 9.1.1 sends for what Roundhouse will support, sent again through `Database#command`: the same bytes and the same replies, but for three commands that hold a Decimal128 |
+
+The last one replays [`test/mongoid/census.txt`](test/mongoid/census.txt),
+which `oracle/mongoid_census.rb` records from Mongoid itself.
+[`test/mongoid/README.md`](test/mongoid/README.md) lists what is in it and
+what the driver has for each part. Recording it is the one thing that
+needs the `mongoid` gem, which stays in a bundle of its own:
+
+```sh
+export BUNDLE_PATH=$HOME/.cache/spinel-mongo-oracle-gems  # outside the checkout
+BUNDLE_GEMFILE=oracle/Gemfile bundle install
+sh oracle/run.sh
+```
 
 `test/bson_values_test.rb` is dual-runtime: ObjectId generation, the
 value classes, Document, number and string round trips, and the left-out
