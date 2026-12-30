@@ -39,7 +39,6 @@ def bson_left_out_cases
     ["undefined (0x06)", bson_doc_hex("066100")],
     ["regular expression (0x0b)", bson_doc_hex("0b6100" + "7800" + "00")],
     ["JavaScript (0x0d)", bson_doc_hex("0d6100" + "0200000078" + "00")],
-    ["Decimal128 (0x13)", bson_doc_hex("136100" + "00" * 16)],
     ["min key (0xff)", bson_doc_hex("ff6100")],
     ["max key (0x7f)", bson_doc_hex("7f6100")]
   ]

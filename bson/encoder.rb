@@ -131,6 +131,13 @@ module BSON
       elsif v.is_a?(BSON::Timestamp)
         header(0x11, key)
         @buf << [v.increment, v.seconds].pack("L<L<")
+      elsif v.is_a?(BSON::Decimal128)
+        header(0x13, key)
+        @buf << v.data
+      elsif defined?(BigDecimal) && v.is_a?(BigDecimal)
+        # Through its String, as the gem does, so zero is written as 0.0.
+        header(0x13, key)
+        @buf << BSON::Decimal128.new(v.to_s).data
       else
         raise BSON::Error::UnserializableClass,
               "Value does not define its BSON serialized type: " + v.inspect

@@ -313,14 +313,25 @@ part is being built to.
     because Spinel's NaN has the sign bit set and would otherwise give
     different bytes from the same program under CRuby. A NaN's payload is
     lost on encoding; it is still a NaN.
+  - **A Decimal128 is read as one.** The gem reads it as a `BigDecimal`,
+    which drops trailing zeros. This driver returns the
+    `BSON::Decimal128`, so the value goes back as the same bytes and a
+    program without decimals links no `bigdecimal`. `to_big_decimal`
+    converts it. The gem does the same when asked for BSON's own types
+    (`mode: :bson`).
+  - **A Decimal128 with too many digits at the top exponent raises.** For
+    a String of more than 34 digits at an exponent of 6111 or higher, the
+    gem can store another number (`12345678901234567890123456789012340E+6111`
+    becomes zero) or raise `ArgumentError`. This driver raises
+    `UnrepresentablePrecision` or `InvalidDecimal128Range`.
 
 ## Planned, not here
 
 These are missing today and have a plan, so they aren't listed above:
 
-- Decimal128 and BSON regular expressions, `find_one_and_update` and the
-  other `findAndModify` helpers, and `bulk_write`, once an application
-  needs them.
+- BSON regular expressions, `find_one_and_update` and the other
+  `findAndModify` helpers, and `bulk_write`, once an application needs
+  them.
 - `mongodb+srv` URIs, in a later release.
 - A connection pool, if measurement shows one connection per client under
   a Mutex isn't enough.

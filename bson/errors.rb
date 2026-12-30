@@ -23,5 +23,19 @@ module BSON
 
     class InvalidKey < Error
     end
+
+    # Decimal128: neither a String nor a BigDecimal, a String that isn't a
+    # number, an exponent out of range, and more than 34 digits.
+    class InvalidDecimal128Argument < Error
+    end
+
+    class InvalidDecimal128String < Error
+    end
+
+    class InvalidDecimal128Range < Error
+    end
+
+    class UnrepresentablePrecision < Error
+    end
   end
 end

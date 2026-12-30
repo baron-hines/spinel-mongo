@@ -63,7 +63,7 @@ to follow.
 ## Commands
 
 "Yes" means the driver has a method that sends it. Every command here can
-also be sent with `Database#command`, unless it holds a Decimal128.
+also be sent with `Database#command`.
 
 | Command | Driver |
 |---|---|
@@ -158,10 +158,4 @@ The driver sends operators as the program gives them, so it has them all.
 | `null` | Yes |
 | `int32` | Yes |
 | `int64` | Yes |
-| `Decimal128` | Phase 14 |
-
-Three commands hold a Decimal128, those of `decimal_create`,
-`decimal_where` and `decimal_update`, and are recorded but not replayed.
-Phase 14 removes them from `CENSUS_GAPS` in `replay.rb` and takes the
-snapshot again; until it does, the live test prints that they are no
-longer gaps, and fails.
+| `Decimal128` | Yes: `BSON::Decimal128`, or a `BigDecimal` |
