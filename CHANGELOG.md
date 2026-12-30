@@ -4,8 +4,15 @@ All notable changes to this package. Versions follow
 [Semantic Versioning](https://semver.org/); `spin.toml`'s version moves
 in the same pull request as the change.
 
-## Unreleased
+## 0.3.0
 
+Every command Mongoid sends for documents and indexes, Decimal128, and
+`mongodb+srv://` strings. `mongodb+srv://` hasn't been tried against
+MongoDB Atlas yet.
+
+- A program that requires both `"date"` and this driver compiles on
+  Spinel f70fa4ba. The method whose name kept it from doing so, internal
+  to `Mongo::Scram`, has another one.
 - `examples/mongoid_store.rb`, the code Roundhouse will generate for a
   Mongoid model, and `examples/mongoid_store_diff.rb`, which compares its
   commands and documents with Mongoid's for 100 of the census's 156 steps that

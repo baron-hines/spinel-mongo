@@ -114,8 +114,9 @@ module Mongo
       SecureRandom.base64
     end
 
-    # The value of "x=" in a SCRAM message, or "" when it has none.
-    def self.attr(message, name)
+    # The value of "x=" in a SCRAM message, or "" when it has none. Named
+    # attr, it kept programs that require "date" from compiling (README).
+    def self.message_field(message, name)
       message.split(",").each do |part|
         return part[2, part.length - 2] if part.start_with?(name + "=")
       end
@@ -145,9 +146,9 @@ module Mongo
     # InvalidNonce for a nonce that doesn't extend the client's, as the
     # gem does, in that order.
     def client_final(server_first)
-      rnonce = Scram.attr(server_first, "r")
-      salt = Scram.attr(server_first, "s")
-      count = Scram.attr(server_first, "i")
+      rnonce = Scram.message_field(server_first, "r")
+      salt = Scram.message_field(server_first, "s")
+      count = Scram.message_field(server_first, "i")
       if rnonce == "" || salt == "" || count == ""
         raise Mongo::Error::InvalidServerAuthResponse, "Payload malformed: missing key"
       end
@@ -171,7 +172,7 @@ module Mongo
     # Checks the server's signature when its message has one (v=), as the
     # gem does; raises InvalidSignature if it is wrong.
     def verify(server_final)
-      v = Scram.attr(server_final, "v")
+      v = Scram.message_field(server_final, "v")
       return nil if v == ""
       raise Mongo::Error::InvalidSignature.new(v, @server_signature) unless v == @server_signature
       @verified = true

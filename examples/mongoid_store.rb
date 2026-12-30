@@ -229,7 +229,7 @@ class Shipment
   end
 
   # A Date field, stored as its midnight in UTC, which is what this holds:
-  # Spinel refuses a program with both this driver and Date (README.md,
+  # before v0.3.0 this driver didn't compile beside Date (README.md,
   # "Spinel notes").
   def packed_on=(value)
     __assigned("packed_on")
