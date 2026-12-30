@@ -41,19 +41,33 @@ One line per command, in the order sent, three fields split by a space:
 | `dependent_*` | Each `dependent:` option, with children and without | Phase 43 |
 | `decimal_*` | A `BigDecimal` field | Phase 14 |
 | `delete_all`, `drop_*` | Clearing a test's database | Phase 27 |
+| `later_*` | Added last, so the lines before stay the same: a field assigned after `new`, changed back, removed and assigned, and a stored document without its defaults | Phases 17, 24, 28 |
 
 ## Where Mongoid differs from the plan
 
 The plan's pages said otherwise on these. Mongoid's behavior is the one
 to follow.
 
-- **Insert order.** Fields go in the order they were assigned, then the
-  defaults of the others, then `updated_at` and `created_at`; not in the
-  order they are declared (`create_out_of_order`). Phases 17, 22 and 24.
+- **Insert order.** What `create` or `new` was given goes in the order it
+  was given, then the defaults of the other fields, then `updated_at` and
+  `created_at`; not in the order they are declared
+  (`create_out_of_order`). Shipment's defaults are a lambda and `false`:
+  one with any other fixed value goes before what `new` was given, which no
+  step here shows. A field assigned after `new` goes after the defaults
+  (`later_assign_after_new`). Phases 17, 22 and 24.
 - **Missing fields.** A field that was never assigned is left out of the
   insert. One assigned nil, or a blank that casts to nil, is written as
   null (`create_defaults`, `create_explicit_nil`, `create_from_form`).
   Phases 17 and 24.
+- **Changed fields.** A field given its stored value back isn't sent
+  (`later_changed_back`). One removed and then assigned goes in `$set`
+  alone, and one assigned and then removed in `$unset` alone
+  (`later_remove_then_assign`, `later_assign_then_remove`). Phases 17
+  and 28.
+- **Defaults of a stored document.** A field missing from a loaded document
+  gets its default, and the next update sends it
+  (`later_insert_what_was_loaded`, `later_update_what_was_loaded`).
+  Phases 17, 24 and 28.
 - **`restrict_with_error` and `restrict_with_exception`** look for one
   child with a `find` of `limit` 1 and a projection of `_id`, not a count
   (`dependent_restrict_*`). Phase 43.

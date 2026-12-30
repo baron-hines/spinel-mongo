@@ -1,0 +1,93 @@
+# The methods of this driver that examples/mongoid_store.rb and
+# examples/mongoid_store_diff.rb call, typed. Roundhouse copies this file
+# for the code it generates. test/sig_test.rb checks that each one is in
+# the driver with these types, and examples/run.sh that the examples call
+# nothing else.
+#
+# spin passes the .rbs files of a package to the compiler (--rbs), which
+# trusts them, so a type here has to be one every caller keeps to.
+
+module BSON
+  def self.decode: (String bytes) -> BSON::Document
+
+  # A Hash with String keys that takes Symbol keys too. The rest of its
+  # methods are Hash's.
+  class Document < Hash[String, untyped]
+    def initialize: (?Hash[String | Symbol, untyped]? hash) -> void
+    def []: (String | Symbol key) -> untyped
+    def []=: (String | Symbol key, untyped value) -> untyped
+    def key?: (String | Symbol key) -> bool
+  end
+
+  class ObjectId
+    def initialize: (?String? data) -> void
+    def self.from_string: (String string) -> BSON::ObjectId
+    def to_s: () -> String
+    def ==: (untyped other) -> bool
+  end
+
+  class Decimal128
+    def initialize: (String | BigDecimal object, ?String? data) -> void
+    def to_s: () -> String
+    def to_big_decimal: () -> BigDecimal
+  end
+end
+
+module Mongo
+  class Client
+    def initialize: (String | Array[String] addresses_or_uri, ?Hash[Symbol, untyped] options, ?Mongo::Server? shared) -> void
+    def []: (String | Symbol name) -> Mongo::Collection
+    def database: () -> Mongo::Database
+    def use: (String | Symbol name) -> Mongo::Client
+    def close: () -> bool
+  end
+
+  class Database
+    def name: () -> String
+    def command: (Hash[String | Symbol, untyped] cmd, ?Hash[Symbol, untyped] opts) -> Mongo::Operation::Result
+  end
+
+  class Collection
+    def find: (?Hash[String | Symbol, untyped]? filter, ?Hash[Symbol, untyped] options) -> Mongo::Collection::View
+    def insert_one: (Hash[String | Symbol, untyped] document, ?Hash[Symbol, untyped] opts) -> Mongo::Operation::Insert::Result
+    def update_one: (Hash[String | Symbol, untyped] filter, Hash[String | Symbol, untyped] update, ?Hash[Symbol, untyped] options) -> Mongo::Operation::Update::Result
+    def delete_one: (?Hash[String | Symbol, untyped]? filter, ?Hash[Symbol, untyped] options) -> Mongo::Operation::Delete::Result
+    def count_documents: (?Hash[String | Symbol, untyped] filter, ?Hash[Symbol, untyped] options) -> Integer
+    def distinct: (String | Symbol field_name, ?Hash[String | Symbol, untyped]? filter, ?Hash[Symbol, untyped] options) -> Array[untyped]
+    def drop: (?Hash[Symbol, untyped] opts) -> (Mongo::Operation::Result | false)
+
+    class View
+      def sort: (Hash[String | Symbol, untyped] spec) -> Mongo::Collection::View
+      def skip: (Integer n) -> Mongo::Collection::View
+      def limit: (Integer n) -> Mongo::Collection::View
+      # Returns nil here, and the cursor in the gem.
+      def each: () { (BSON::Document) -> void } -> void
+      def first: () -> BSON::Document?
+    end
+  end
+
+  # Which server a client talks to, shared by the clients made with use.
+  class Server
+  end
+
+  module Operation
+    class Result
+      def first: () -> BSON::Document
+    end
+
+    class Insert
+      class Result < Mongo::Operation::Result
+      end
+    end
+
+    class Update
+      class Result < Mongo::Operation::Result
+      end
+    end
+
+    class Delete
+      class Result < Mongo::Operation::Result
+      end
+    end
+  end
+end

@@ -248,4 +248,16 @@ create_indexes_over_duplicates createIndexes: OperationFailure code=11000 code_n
 delete_all delete: n: 6, ok: 1.0
 drop_collection drop: nIndexesWas: 1, ns: "census.trains", ok: 1.0
 drop_database dropDatabase: ok: 1.0
-245 commands replayed
+later_train insert: n: 1, ok: 1.0
+later_assign_after_new insert: n: 1, ok: 1.0
+later_changed_back: nothing sent
+later_changed_twice update: n: 1, nModified: 1, ok: 1.0
+later_remove_then_assign update: n: 1, nModified: 1, ok: 1.0
+later_assign_then_remove update: n: 1, nModified: 1, ok: 1.0
+later_update_after_that update: n: 1, nModified: 1, ok: 1.0
+later_insert_without_defaults insert: n: 1, ok: 1.0
+later_load_without_defaults find: cursor: {firstBatch: [{_id: id41, name: "Old", train_id: id42}], id: 0, ns: "census.shipments"}, ok: 1.0
+later_insert_what_was_loaded insert: n: 1, ok: 1.0
+later_update_what_was_loaded find: cursor: {firstBatch: [{_id: id42, number: "8000"}], id: 0, ns: "census.trains"}, ok: 1.0
+later_update_what_was_loaded update: n: 1, nModified: 1, ok: 1.0
+256 commands replayed

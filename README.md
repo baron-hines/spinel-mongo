@@ -33,8 +33,13 @@ locos.count_documents({ "retired" => true })   # => 1
 
 `examples/` has whole programs: [`quickstart.rb`](examples/quickstart.rb)
 (writes, queries, updates, deletes and a server error) and
-[`threads.rb`](examples/threads.rb) (threads sharing one client). Each
-reads `MONGODB_URI` and runs compiled or under CRuby with the gem:
+[`threads.rb`](examples/threads.rb) (threads sharing one client).
+[`mongoid_store.rb`](examples/mongoid_store.rb) is the code
+[Roundhouse](https://github.com/roundhouse-rb/roundhouse) will generate for
+a Mongoid model, written by hand, and
+[`mongoid_store_diff.rb`](examples/mongoid_store_diff.rb) checks that it
+leaves the documents Mongoid leaves. Each reads `MONGODB_URI` and runs
+compiled or under CRuby with the gem:
 
 ```sh
 spinel $(spin flags) -I . examples/quickstart.rb -o build/quickstart
@@ -187,6 +192,29 @@ the gem closes such a cursor only when Ruby collects the cursor object.
 its own, runs it again under CRuby against the `mongo` gem, and diffs
 the two outputs, so the examples stay the gem's API as well as this
 driver's.
+
+`mongoid_store_diff.rb` also compares the example with Mongoid. The census
+has 156 steps that touch shipments or send nothing, and it runs 100 of
+them. For each it runs the commands Mongoid sent in a database of their own,
+and the two must read the same, leave the same documents (values, field
+order and BSON types at every depth) and send the same commands on
+shipments, as the server logs them. Ids are compared by where they first
+appear, and `created_at` and `updated_at` by the step they were written in.
+It prints the other 56 with the reason each isn't run: indexes, validation,
+a batch size, projections, a delete by filter, embedded documents built first
+and saved later, changed, removed or searched in memory, nested attributes,
+and relations. The list has each step's full name, so a step on shipments
+that is neither run nor listed fails it.
+
+[`sig/mongo.rbs`](sig/mongo.rbs) types the driver methods those two
+examples call, for Roundhouse to copy. `spin` gives it to the compiler for
+everything built in this repo. `test/sig_test.rb` calls each method on the
+driver, through a pretend `mongod`, and fails if its arguments, block or
+result break its type, or if no call shows one side of a union or of an
+optional type. `examples/run.sh` fails if the two examples call a method of
+the gem that isn't in it, or call one outside its types. Neither finds a type
+that is wider than it need be and still true (`Numeric` for `Integer`), or a
+wrong type inside a `Hash[..., untyped]`.
 
 Live tests start their own `mongod` (with test commands on, for
 `sleep`) on a private port with a throwaway `--dbpath` under
@@ -424,6 +452,70 @@ Spinel behaviors the code works around, with the issue where there is one.
   put in a Hash literal that goes to a method, is refused at compile
   time. A value captured from an enclosing block works, as in
   `[0, 1].each { |n| Thread.new { coll.insert_one({ "n" => n }) } }`.
+- A program that requires both `"date"` and this driver is refused at
+  compile time (Spinel f70fa4ba): `date/datetime.rb:170: nil written into a
+  non-nullable Integer slot: a Rational's numerator`. The driver's class
+  method `Scram.attr` sets it off, by its name. This is refused too, and
+  compiles once `attr` has another name, as the driver does:
+
+  ```ruby
+  require "date"
+
+  class Fields
+    def self.attr(text, name)
+      text.index(name)
+    end
+
+    def of(text)
+      Fields.attr(text, "v")
+    end
+  end
+
+  puts Fields.new.of("rv")
+  puts Date.new(2026, 2, 1).year
+  ```
+
+  So `examples/mongoid_store.rb` keeps its `Date` field as a `Time`.
+- Two uses of a String that a block hands back are refused by the pinned
+  Spinel (7181da6) in a program with this driver, and compile on f70fa4ba.
+  Keeping what a `yield` returns ("the String a yield's value hands on as a
+  variable's write is shared with another name", matz/spinel issue 9258):
+
+  ```ruby
+  require "mongo"
+
+  def step
+    read = yield
+    puts read
+  end
+  step { "" }
+  ```
+
+  And ending a block with an assignment to a String attribute ("an attribute
+  assignment in value position"):
+
+  ```ruby
+  require "mongo"
+
+  class Item
+    attr_reader :name
+
+    def initialize
+      @name = nil
+      yield self if block_given?
+    end
+
+    def name=(value)
+      @name = value
+    end
+  end
+
+  item = Item.new { |i| i.name = "Zinc" }
+  puts item.name
+  ```
+
+  `examples/mongoid_store.rb` writes `"#{yield}"` for the first and ends
+  the block with `nil` for the second.
 
 ## License
 

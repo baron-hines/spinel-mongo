@@ -6,6 +6,14 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- `examples/mongoid_store.rb`, the code Roundhouse will generate for a
+  Mongoid model, and `examples/mongoid_store_diff.rb`, which compares its
+  commands and documents with Mongoid's for 100 of the census's 156 steps that
+  touch shipments or send nothing.
+- The census has 11 more steps, `later_*`: fields changed back, removed and
+  assigned, and a stored document without its defaults.
+- `sig/mongo.rbs`, types for the driver methods those examples call,
+  checked by `test/sig_test.rb` and `examples/run.sh`.
 - `mongodb+srv://` strings, with the gem's rules and errors: servers from
   SRV records, `authSource` and `replicaSet` from the TXT record, TLS on by
   default, `srvServiceName` and `srvMaxHosts`. A DNS lookup that fails
