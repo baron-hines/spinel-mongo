@@ -47,9 +47,13 @@ One line per command, in the order sent, three fields split by a space:
 The plan's pages said otherwise on these. Mongoid's behavior is the one
 to follow.
 
-- **Insert order.** Fields go in the order they were assigned, then the
-  defaults of the others, then `updated_at` and `created_at`; not in the
-  order they are declared (`create_out_of_order`). Phases 17, 22 and 24.
+- **Insert order.** What `create` or `new` was given goes in the order it
+  was given, then the defaults of the other fields, then `updated_at` and
+  `created_at`; not in the order they are declared
+  (`create_out_of_order`). Shipment's defaults are a lambda and `false`:
+  one with any other fixed value goes before what `new` was given, which no
+  step here shows. A field assigned after `new` goes after the defaults.
+  Phases 17, 22 and 24.
 - **Missing fields.** A field that was never assigned is left out of the
   insert. One assigned nil, or a blank that casts to nil, is written as
   null (`create_defaults`, `create_explicit_nil`, `create_from_form`).

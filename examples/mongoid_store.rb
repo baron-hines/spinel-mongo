@@ -131,11 +131,15 @@ end
 
 class Shipment
   COLLECTION = "shipments"
+  # The defaults Mongoid sets after what new was given: a lambda, and a
+  # false. One with any other fixed value would come before that.
   DEFAULTS = ["hazardous", "wb"].freeze
 
   attr_reader :id, :name, :cargo, :weight_tons, :hazardous, :rate, :departs_at, :arrives_at, :packed_on,
               :depot_id, :tags, :manifest, :waybill, :price, :train_id, :inspections, :updated_at, :created_at
 
+  # The block stands for the attributes Mongoid's new and create take. A
+  # field assigned later goes after the defaults, as in Mongoid.
   def initialize
     @id = BSON::ObjectId.new
     @name = nil
@@ -156,7 +160,7 @@ class Shipment
     @updated_at = nil
     @created_at = nil
     # The stored names of the fields that have a value, nil included, in
-    # the order they were assigned: the order an insert writes them.
+    # the order they got one: the order an insert writes them.
     @names = []
     # The stored names an update sends in $set and in $unset.
     @changed = []
@@ -166,6 +170,8 @@ class Shipment
     @stored_tags = nil
     @stored_manifest = nil
     @persisted = false
+    yield self if block_given?
+    DEFAULTS.each { |name| @names.push(name) unless @names.include?(name) }
   end
 
   def persisted?
@@ -365,9 +371,8 @@ class Shipment
     end
   end
 
-  # Defaults follow the fields that were assigned, then the timestamps.
+  # The timestamps come after every other field.
   def __insert
-    DEFAULTS.each { |name| @names.push(name) unless @names.include?(name) }
     now = Time.now.utc
     @updated_at = now
     @created_at = now
@@ -547,10 +552,10 @@ def step(name)
 end
 
 def shipment(name, train_id)
-  s = Shipment.new
-  s.name = name
-  s.train_id = train_id
-  s
+  Shipment.new do |s|
+    s.name = name
+    s.train_id = train_id
+  end
 end
 
 def inspection(inspector)
@@ -564,21 +569,22 @@ Mongoid::Store.collection(Shipment::COLLECTION).drop
 big_boy = BSON::ObjectId.new
 mallard = BSON::ObjectId.new
 
-coal = Shipment.new
+coal = Shipment.new do |s|
+  s.name = "Coal"
+  s.cargo = "anthracite"
+  s.weight_tons = 120
+  s.hazardous = true
+  s.rate = 12.5
+  s.departs_at = Time.utc(2026, 2, 3, 4, 5, 6, 789_000)
+  s.arrives_at = Time.utc(2026, 2, 4, 5, 6, 7)
+  s.packed_on = Time.utc(2026, 2, 1)
+  s.depot_id = BSON::ObjectId.new
+  s.tags = ["bulk", 7, nil]
+  s.manifest = { "wagons" => 12, "crew" => { "lead" => "Ada" } }
+  s.waybill = "WB-1"
+  s.train_id = big_boy
+end
 step("create_every_type") do
-  coal.name = "Coal"
-  coal.cargo = "anthracite"
-  coal.weight_tons = 120
-  coal.hazardous = true
-  coal.rate = 12.5
-  coal.departs_at = Time.utc(2026, 2, 3, 4, 5, 6, 789_000)
-  coal.arrives_at = Time.utc(2026, 2, 4, 5, 6, 7)
-  coal.packed_on = Time.utc(2026, 2, 1)
-  coal.depot_id = BSON::ObjectId.new
-  coal.tags = ["bulk", 7, nil]
-  coal.manifest = { "wagons" => 12, "crew" => { "lead" => "Ada" } }
-  coal.waybill = "WB-1"
-  coal.train_id = big_boy
   coal.save
   ""
 end
@@ -588,56 +594,62 @@ step("create_defaults") do
   ""
 end
 step("create_explicit_nil") do
-  s = Shipment.new
-  s.name = "Grain"
-  s.cargo = nil
-  s.rate = nil
-  s.train_id = mallard
+  s = Shipment.new do |n|
+    n.name = "Grain"
+    n.cargo = nil
+    n.rate = nil
+    n.train_id = mallard
+  end
   s.save
   ""
 end
 step("create_out_of_order") do
-  s = Shipment.new
-  s.rate = 1.5
-  s.cargo = "oats"
-  s.name = "Oats"
-  s.train_id = mallard
+  s = Shipment.new do |n|
+    n.rate = 1.5
+    n.cargo = "oats"
+    n.name = "Oats"
+    n.train_id = mallard
+  end
   s.save
   ""
 end
 # A form's Strings, as Mongoid's casts leave them.
 step("create_from_form") do
-  s = Shipment.new
-  s.name = "Hay"
-  s.cargo = ""
-  s.weight_tons = nil
-  s.hazardous = false
-  s.rate = nil
-  s.train_id = BSON::ObjectId.from_string(mallard.to_s)
+  s = Shipment.new do |n|
+    n.name = "Hay"
+    n.cargo = ""
+    n.weight_tons = nil
+    n.hazardous = false
+    n.rate = nil
+    n.train_id = BSON::ObjectId.from_string(mallard.to_s)
+  end
   s.save
   ""
 end
 step("create_int64") do
-  s = Shipment.new
-  s.name = "Ore"
-  s.weight_tons = 2_147_483_648
-  s.train_id = mallard
+  s = Shipment.new do |n|
+    n.name = "Ore"
+    n.weight_tons = 2_147_483_648
+    n.train_id = mallard
+  end
   s.save
   ""
 end
 step("create_int32_max") do
-  s = Shipment.new
-  s.name = "Sand"
-  s.weight_tons = 2_147_483_647
-  s.train_id = mallard
+  s = Shipment.new do |n|
+    n.name = "Sand"
+    n.weight_tons = 2_147_483_647
+    n.train_id = mallard
+  end
   s.save
   ""
 end
 step("create_by_train_id") do
-  s = Shipment.new
-  s.name = "Salt"
-  s.weight_tons = 5
-  s.train_id = mallard
+  s = Shipment.new do |n|
+    n.name = "Salt"
+    n.weight_tons = 5
+    n.train_id = mallard
+  end
   s.save
   ""
 end
@@ -719,8 +731,11 @@ end
 step("embedded_create_with_parent") do
   ann = inspection("Ann")
   ann.passed = true
-  s = shipment("Glass", mallard)
-  s.inspections = [ann, inspection("Bo")]
+  s = Shipment.new do |n|
+    n.name = "Glass"
+    n.train_id = mallard
+    n.inspections = [ann, inspection("Bo")]
+  end
   s.save
   ""
 end
@@ -737,11 +752,12 @@ step("embedded_push_method") do
   ""
 end
 
-gold = Shipment.new
+gold = Shipment.new do |s|
+  s.name = "Gold"
+  s.price = BigDecimal("1234.50")
+  s.train_id = big_boy
+end
 step("decimal_create") do
-  gold.name = "Gold"
-  gold.price = BigDecimal("1234.50")
-  gold.train_id = big_boy
   gold.save
   ""
 end
