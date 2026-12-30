@@ -1,7 +1,8 @@
 # The methods of this driver that examples/mongoid_store.rb and
 # examples/mongoid_store_diff.rb call, typed. Roundhouse copies this file
 # for the code it generates. test/sig_test.rb checks that each one is in
-# the driver with the same arguments.
+# the driver with these types, and examples/run.sh that the examples call
+# nothing else.
 #
 # spin passes the .rbs files of a package to the compiler (--rbs), which
 # trusts them, so a type here has to be one every caller keeps to.
@@ -9,12 +10,13 @@
 module BSON
   def self.decode: (String bytes) -> BSON::Document
 
-  # A Hash with String keys that takes Symbol keys too. each, keys and
-  # length are Hash's.
+  # A Hash with String keys that takes Symbol keys too. The rest of its
+  # methods are Hash's.
   class Document < Hash[String, untyped]
     def initialize: (?Hash[String | Symbol, untyped]? hash) -> void
     def []: (String | Symbol key) -> untyped
     def []=: (String | Symbol key, untyped value) -> untyped
+    def key?: (String | Symbol key) -> bool
   end
 
   class ObjectId
@@ -41,6 +43,7 @@ module Mongo
   end
 
   class Database
+    def name: () -> String
     def command: (Hash[String | Symbol, untyped] cmd, ?Hash[Symbol, untyped] opts) -> Mongo::Operation::Result
   end
 
@@ -57,14 +60,34 @@ module Mongo
       def sort: (Hash[String | Symbol, untyped] spec) -> Mongo::Collection::View
       def skip: (Integer n) -> Mongo::Collection::View
       def limit: (Integer n) -> Mongo::Collection::View
-      def each: () { (BSON::Document) -> void } -> nil
+      # Returns nil here, and the cursor in the gem.
+      def each: () { (BSON::Document) -> void } -> void
       def first: () -> BSON::Document?
     end
+  end
+
+  # Which server a client talks to, shared by the clients made with use.
+  class Server
   end
 
   module Operation
     class Result
       def first: () -> BSON::Document
+    end
+
+    class Insert
+      class Result < Mongo::Operation::Result
+      end
+    end
+
+    class Update
+      class Result < Mongo::Operation::Result
+      end
+    end
+
+    class Delete
+      class Result < Mongo::Operation::Result
+      end
     end
   end
 end

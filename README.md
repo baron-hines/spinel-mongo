@@ -191,16 +191,29 @@ the gem closes such a cursor only when Ruby collects the cursor object.
 `examples/run.sh` compiles each example, runs it against a `mongod` of
 its own, runs it again under CRuby against the `mongo` gem, and diffs
 the two outputs, so the examples stay the gem's API as well as this
-driver's. For `mongoid_store_diff.rb` it also checks 38 steps against
-Mongoid: the commands Mongoid sent for a step, from the census, run in a
-database of their own, and the documents, field order and BSON types they
-leave must be the example's. Ids are compared by where they appear, and
-`created_at` and `updated_at` by whether the update is later.
+driver's.
+
+`mongoid_store_diff.rb` also compares the example with Mongoid. The census
+has 156 steps that touch shipments or send nothing, and it runs 100 of
+them. For each it runs the commands Mongoid sent in a database of their own,
+and the two must read the same, leave the same documents (values, field
+order and BSON types at every depth) and send the same commands on
+shipments, as the server logs them. Ids are compared by where they first
+appear, and `created_at` and `updated_at` by the step they were written in.
+It prints the other 56 with the reason each isn't run: indexes, validation,
+a batch size, projections, a delete by filter, changes to embedded documents
+other than `$push`, and relations. A step on shipments that is neither run
+nor listed fails it.
 
 [`sig/mongo.rbs`](sig/mongo.rbs) types the driver methods those two
 examples call, for Roundhouse to copy. `spin` gives it to the compiler for
-everything built in this repo, and `test/sig_test.rb` checks that each
-method is in the driver with the same arguments.
+everything built in this repo. `test/sig_test.rb` calls each method on the
+driver, through a pretend `mongod`, and fails if its arguments, block or
+result break its type, or if no call shows one side of a union or of an
+optional type. `examples/run.sh` fails if the two examples call a method of
+the gem that isn't in it, or call one outside its types. Neither finds a type
+that is wider than it need be and still true (`Numeric` for `Integer`), or a
+wrong type inside a `Hash[..., untyped]`.
 
 Live tests start their own `mongod` (with test commands on, for
 `sleep`) on a private port with a throwaway `--dbpath` under
@@ -462,6 +475,46 @@ Spinel behaviors the code works around, with the issue where there is one.
   ```
 
   So `examples/mongoid_store.rb` keeps its `Date` field as a `Time`.
+- Two uses of a String that a block hands back are refused by the pinned
+  Spinel (7181da6) in a program with this driver, and compile on f70fa4ba.
+  Keeping what a `yield` returns ("the String a yield's value hands on as a
+  variable's write is shared with another name", matz/spinel issue 9258):
+
+  ```ruby
+  require "mongo"
+
+  def step
+    read = yield
+    puts read
+  end
+  step { "" }
+  ```
+
+  And ending a block with an assignment to a String attribute ("an attribute
+  assignment in value position"):
+
+  ```ruby
+  require "mongo"
+
+  class Item
+    attr_reader :name
+
+    def initialize
+      @name = nil
+      yield self if block_given?
+    end
+
+    def name=(value)
+      @name = value
+    end
+  end
+
+  item = Item.new { |i| i.name = "Zinc" }
+  puts item.name
+  ```
+
+  `examples/mongoid_store.rb` writes `"#{yield}"` for the first and ends
+  the block with `nil` for the second.
 
 ## License
 

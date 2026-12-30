@@ -499,6 +499,50 @@ step("delete_all") { Train.delete_all }
 step("drop_collection") { Train.collection.drop }
 step("drop_database") { Mongoid.default_client.database.drop }
 
+# --- added after the rest, and kept last so the lines above don't change
+
+depot = later = old = nil
+step("later_train") { depot = Train.create!(number: "8000") }
+step("later_assign_after_new") do
+  later = Shipment.new(name: "Iron", train: depot)
+  later.cargo = "ingots"
+  later.depot_id = BSON::ObjectId.new
+  later.save!
+end
+step("later_changed_back") do
+  later.cargo = "scrap"
+  later.cargo = "ingots"
+  later.save!
+end
+step("later_changed_twice") do
+  later.cargo = "scrap"
+  later.rate = 2.5
+  later.cargo = "slabs"
+  later.save!
+end
+step("later_remove_then_assign") do
+  later.remove_attribute(:depot_id)
+  later.depot_id = BSON::ObjectId.new
+  later.save!
+end
+step("later_assign_then_remove") do
+  later.depot_id = BSON::ObjectId.new
+  later.remove_attribute(:depot_id)
+  later.save!
+end
+step("later_update_after_that") { later.update!(cargo: "rods") }
+# A document written before Shipment had its defaults.
+step("later_insert_without_defaults") do
+  old = BSON::ObjectId.new
+  Shipment.collection.insert_one("_id" => old, "name" => "Old", "train_id" => depot.id)
+end
+step("later_load_without_defaults") { old = Shipment.find(old) }
+# What Mongoid holds after the load, written as a document of its own.
+step("later_insert_what_was_loaded") do
+  Shipment.collection.insert_one(old.as_document.merge("_id" => BSON::ObjectId.new))
+end
+step("later_update_what_was_loaded") { old.update!(cargo: "rope") }
+
 CLOCK.stop
 Mongoid.default_client.close
 File.write(OUT, R.lines.join("\n") + "\n")

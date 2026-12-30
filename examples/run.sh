@@ -43,8 +43,13 @@ for src in examples/*.rb; do
   fi
   "$OUTDIR/$name" > "$OUTDIR/$name.out" 2>&1
   status=$?
+  # sig/mongo.rbs types what the mongoid_store examples call, so the run
+  # through the gem fails if they call something else, or in another way.
+  trace=
+  case $name in mongoid_store*) trace=-r./test/support/sig_trace.rb ;; esac
   # The gem logs every command at debug level; keep warnings only.
-  ruby -rmongo -e 'Mongo::Logger.logger.level = Logger::WARN; load ARGV.shift' "$src" > "$OUTDIR/$name.gem.out" 2>&1
+  # shellcheck disable=SC2086
+  ruby $trace -rmongo -e 'Mongo::Logger.logger.level = Logger::WARN; load ARGV.shift' "$src" > "$OUTDIR/$name.gem.out" 2>&1
   gem_status=$?
   if [ $status -ne 0 ] || [ $gem_status -ne 0 ]; then
     echo "FAIL $name: exit $status compiled, $gem_status under the gem (see $OUTDIR/$name.out, $name.gem.out)"
