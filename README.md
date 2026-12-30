@@ -33,8 +33,13 @@ locos.count_documents({ "retired" => true })   # => 1
 
 `examples/` has whole programs: [`quickstart.rb`](examples/quickstart.rb)
 (writes, queries, updates, deletes and a server error) and
-[`threads.rb`](examples/threads.rb) (threads sharing one client). Each
-reads `MONGODB_URI` and runs compiled or under CRuby with the gem:
+[`threads.rb`](examples/threads.rb) (threads sharing one client).
+[`mongoid_store.rb`](examples/mongoid_store.rb) is the code
+[Roundhouse](https://github.com/roundhouse-rb/roundhouse) will generate for
+a Mongoid model, written by hand, and
+[`mongoid_store_diff.rb`](examples/mongoid_store_diff.rb) checks that it
+leaves the documents Mongoid leaves. Each reads `MONGODB_URI` and runs
+compiled or under CRuby with the gem:
 
 ```sh
 spinel $(spin flags) -I . examples/quickstart.rb -o build/quickstart
@@ -184,7 +189,16 @@ the gem closes such a cursor only when Ruby collects the cursor object.
 `examples/run.sh` compiles each example, runs it against a `mongod` of
 its own, runs it again under CRuby against the `mongo` gem, and diffs
 the two outputs, so the examples stay the gem's API as well as this
-driver's.
+driver's. For `mongoid_store_diff.rb` it also checks 38 steps against
+Mongoid: the commands Mongoid sent for a step, from the census, run in a
+database of their own, and the documents, field order and BSON types they
+leave must be the example's. Ids are compared by where they appear, and
+`created_at` and `updated_at` by whether the update is later.
+
+[`sig/mongo.rbs`](sig/mongo.rbs) types the driver methods those two
+examples call, for Roundhouse to copy. `spin` gives it to the compiler for
+everything built in this repo, and `test/sig_test.rb` checks that each
+method is in the driver with the same arguments.
 
 Live tests start their own `mongod` (with test commands on, for
 `sleep`) on a private port with a throwaway `--dbpath` under
@@ -410,6 +424,30 @@ Spinel behaviors the code works around, with the issue where there is one.
   put in a Hash literal that goes to a method, is refused at compile
   time. A value captured from an enclosing block works, as in
   `[0, 1].each { |n| Thread.new { coll.insert_one({ "n" => n }) } }`.
+- A program that requires both `"date"` and this driver is refused at
+  compile time (Spinel f70fa4ba): `date/datetime.rb:170: nil written into a
+  non-nullable Integer slot: a Rational's numerator`. The driver's class
+  method `Scram.attr` sets it off, by its name. This is refused too, and
+  compiles once `attr` has another name, as the driver does:
+
+  ```ruby
+  require "date"
+
+  class Fields
+    def self.attr(text, name)
+      text.index(name)
+    end
+
+    def of(text)
+      Fields.attr(text, "v")
+    end
+  end
+
+  puts Fields.new.of("rv")
+  puts Date.new(2026, 2, 1).year
+  ```
+
+  So `examples/mongoid_store.rb` keeps its `Date` field as a `Time`.
 
 ## License
 

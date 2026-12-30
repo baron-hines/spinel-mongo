@@ -6,6 +6,11 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- `examples/mongoid_store.rb`, the code Roundhouse will generate for a
+  Mongoid model, and `examples/mongoid_store_diff.rb`, which compares its
+  documents with Mongoid's after each of 38 census steps.
+- `sig/mongo.rbs`, types for the driver methods those examples call,
+  checked by `test/sig_test.rb`.
 - `BSON::Decimal128`, written and read as the bson gem writes it, from a
   String or a `BigDecimal`. Documents take a `BigDecimal` too. Programs
   that don't require `bigdecimal` aren't linked with it. The whole
