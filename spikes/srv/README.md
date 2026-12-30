@@ -34,4 +34,17 @@ Tried on Spinel f70fa4ba and on 7181da6, the one CI pins.
 - **Search domains.** `Resolv::DNS` also tries the `search` domains in
   `/etc/resolv.conf`. `dns.rb` doesn't: the names in these strings are
   complete.
-- **Retries.** `dns.rb` asks each nameserver once.
+
+## What `dns.rb` gets wrong
+
+It answers the question, but it isn't ready for the driver. A review with
+hostile servers found these, for Phase 16 to fix as it moves the code:
+
+- Connecting over TCP has no time limit, so a dropped connection can hang
+  far past the timeout. `Resolv::DNS` has the same flaw.
+- One packet that isn't a DNS message ends the lookup, where a forged reply
+  is skipped.
+- An SRV record too short for its own data is read past its end.
+- Names have no length limit, so a hostile reply can cost seconds of work.
+- A nameserver whose address can't be used, or a damaged record, stops the
+  lookup before the next nameserver is asked.
