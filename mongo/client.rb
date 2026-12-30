@@ -1,8 +1,8 @@
 # Mongo::Client, the gem's entry point: a seed list of one or more
-# servers, given as a mongodb:// URI or as ["host:port", ...], and the
-# options a program passes it. The connection is opened on first use, not
-# here, as the gem connects in the background. Mongo::Server finds the
-# primary among the seeds.
+# servers, given as a mongodb:// or mongodb+srv:// URI or as
+# ["host:port", ...], and the options a program passes it. The connection
+# is opened on first use, not here, as the gem connects in the background.
+# Mongo::Server finds the primary among the seeds.
 require "mongo/errors"
 require "mongo/uri"
 require "mongo/server"
@@ -24,14 +24,15 @@ module Mongo
     #
     # A URI's options come first and options given here override them,
     # as in the gem. The URI's hosts, user, password and database go in
-    # as the matching options.
+    # as the matching options. A mongodb+srv URI's servers are looked up
+    # here, once, and TLS is on for them.
     #
     # shared is internal: Client#use passes its Server so the new client
     # shares the connection.
     def initialize(addresses_or_uri, options = {}, shared = nil)
       hosts = []
       if addresses_or_uri.is_a?(String)
-        uri = Mongo::URI.get(addresses_or_uri)
+        uri = Mongo::URI.get(addresses_or_uri, options, default_resolver)
         hosts = uri.servers
         options = Client.layer(uri.client_options, options)
       else
@@ -51,6 +52,11 @@ module Mongo
       else
         @server = shared
       end
+    end
+
+    # What looks up a mongodb+srv URI: nil for DNS. Tests define their own.
+    def default_resolver
+      nil
     end
 
     # Options from a URI with the program's on top. Not named merge: a

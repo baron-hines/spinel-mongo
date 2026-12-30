@@ -5,9 +5,10 @@
 # doesn't use are skipped, as the gem skips ones it doesn't know, but
 # without the gem's logged warning.
 #
-# mongodb+srv:// needs DNS SRV lookups, which spinel-mongo doesn't do
-# yet, and raises InvalidURI saying so.
+# mongodb+srv:// is read by Mongo::URI::SRVProtocol, below, which looks
+# its hosts up in DNS.
 require "mongo/errors"
+require "mongo/srv"
 
 module Mongo
   class URI
@@ -23,25 +24,28 @@ module Mongo
     # (tlsCertificateKeyFile), and the inverse of tlsInsecure,
     # tlsAllowInvalidCertificates and tlsAllowInvalidHostnames as
     # ssl_verify, ssl_verify_certificate and ssl_verify_hostname.
-    def self.get(string)
+    #
+    # opts are the client's, of which a mongodb+srv string uses
+    # connect_timeout for its lookups, srv_service_name and srv_max_hosts.
+    # resolver is internal: tests pass one with scripted answers.
+    def self.get(string, opts = {}, resolver = nil)
       raise Mongo::Error::InvalidURI.new("", "URI must be a string, not nil.") if string.nil?
       raise Mongo::Error::InvalidURI.new(string, "Cannot parse an empty URI.") if string == ""
       scheme = URI.before(string, "://")
-      if scheme == "mongodb+srv"
-        raise Mongo::Error::InvalidURI.new(string, "spinel-mongo doesn't read mongodb+srv URIs yet, as they need " \
-                                                   "DNS SRV lookups; give the hosts in a mongodb:// URI instead")
-      end
+      return SRVProtocol.new(string, opts, resolver) if scheme == "mongodb+srv"
       unless scheme == "mongodb"
         raise Mongo::Error::InvalidURI.new(string, "Invalid scheme '" + scheme +
                                                    "'. Scheme must be 'mongodb' or 'mongodb+srv'")
       end
-      URI.new(string)
+      URI.new(string, opts, resolver)
     end
 
-    def initialize(string)
+    def initialize(string, opts = {}, resolver = nil)
       raise Mongo::Error::InvalidURI.new("", "URI must be a string, not nil.") if string.nil?
       raise Mongo::Error::InvalidURI.new(string, "Cannot parse an empty URI.") if string == ""
       @string = string
+      @options = opts
+      @resolver = resolver
       @servers = []
       @user = nil
       @password = nil
@@ -49,13 +53,27 @@ module Mongo
       @uri_options = {}
       @ssl = []
       scheme = URI.before(string, "://")
-      unless scheme == "mongodb"
+      unless scheme == expected_scheme
         invalid("Invalid scheme '" + scheme + "'. Scheme must be 'mongodb'. Use URI#get to parse SRV URIs.")
       end
       remaining = URI.after(string, "://")
       invalid("No hosts in the URI") if remaining == ""
       parse(remaining)
+      look_up
       validate
+    end
+
+    def expected_scheme
+      "mongodb"
+    end
+
+    def expected_format
+      FORMAT
+    end
+
+    # SRVProtocol finds its servers here.
+    def look_up
+      nil
     end
 
     def servers
@@ -182,6 +200,12 @@ module Mongo
       elsif name == "replicaset"
         sym = :replica_set
         v = value
+      elsif name == "srvservicename"
+        sym = :srv_service_name
+        v = value
+      elsif name == "srvmaxhosts"
+        sym = :srv_max_hosts
+        v = value.to_i if value != "" && URI.only?(value, "0123456789")
       elsif name == "tlscafile"
         sym = :ssl_ca_cert
         v = value
@@ -215,11 +239,18 @@ module Mongo
       if @uri_options[:direct_connection] == true && @servers.length > 1
         invalid_no_format("directConnection=true cannot be used with multiple seeds")
       end
+      validate_srv_options
+      nil
+    end
+
+    def validate_srv_options
+      invalid_no_format("srvMaxHosts cannot be used on non-SRV URI") if @uri_options.key?(:srv_max_hosts)
+      invalid_no_format("srvServiceName cannot be used on non-SRV URI") if @uri_options.key?(:srv_service_name)
       nil
     end
 
     def invalid(details)
-      raise Mongo::Error::InvalidURI.new(@string, details, FORMAT)
+      raise Mongo::Error::InvalidURI.new(@string, details, expected_format)
     end
 
     def invalid_no_format(details)
@@ -393,6 +424,160 @@ module Mongo
       return :mongodb_cr if v == "MONGODB-CR"
       return :mongodb_x509 if v == "MONGODB-X509"
       value
+    end
+  end
+
+  class URI
+    # A mongodb+srv:// string, which names one host and no port. Its
+    # servers are what the SRV records of _mongodb._tcp.<host> say, its
+    # TXT record can give authSource and replicaSet, and TLS is on unless
+    # it says tls=false. Options in the string win over the TXT record's.
+    #
+    # The rules and messages are the gem's, with one difference. When DNS
+    # gives no answer (a timeout, or a server error) the gem goes on as if
+    # there were no records: NoSRVRecords for the servers, and no TXT
+    # options, authSource among them, without a word. Here NoSRVRecords
+    # says what went wrong, and a failed TXT lookup raises
+    # InvalidTXTRecord.
+    class SRVProtocol < URI
+      SRV_FORMAT = "mongodb+srv://[username:password@]host[/[database][?options]]"
+      LOOKUP_TIMEOUT = 10.0
+
+      def expected_scheme
+        "mongodb+srv"
+      end
+
+      def expected_format
+        SRV_FORMAT
+      end
+
+      def client_options
+        opts = {}
+        opts[:ssl] = true
+        @txt_options.each { |k, v| opts[k] = v }
+        super.each { |k, v| opts[k] = v }
+        opts
+      end
+
+      def look_up
+        if @servers.length != 1
+          invalid("One and only one host is required in a connection string with the 'mongodb+srv' protocol.")
+        end
+        host = @servers[0]
+        if host.include?(":")
+          invalid("It is not allowed to specify a port in a connection string with the 'mongodb+srv' protocol.")
+        end
+        servers = srv_servers(host)
+        @txt_options = txt_options(host)
+        servers.each do |server|
+          problem = URI.address_problem(server)
+          invalid(problem) unless problem == ""
+        end
+        @servers = servers
+        nil
+      end
+
+      def srv_servers(host)
+        service = srv_option(:srv_service_name)
+        service = "mongodb" if service.nil?
+        none = "The DNS query returned no SRV records for '" + host + "'"
+        servers = []
+        begin
+          resolver.srv("_" + service.to_s + "._tcp." + host).each do |record|
+            servers.push(srv_server(host, record.target, record.port))
+          end
+        rescue Mongo::Srv::DNSError => e
+          raise Mongo::Error::NoSRVRecords, none + ": " + e.message
+        end
+        raise Mongo::Error::NoSRVRecords, none if servers.length == 0
+        most = srv_option(:srv_max_hosts)
+        servers = servers.sample(most) if most.is_a?(Integer) && most > 0 && most < servers.length
+        servers
+      end
+
+      def srv_option(name)
+        v = @uri_options[name]
+        v.nil? ? @options[name] : v
+      end
+
+      def resolver
+        return @resolver unless @resolver.nil?
+        timeout = @options[:connect_timeout]
+        @resolver = Mongo::Srv::Resolver.new(timeout.nil? ? LOOKUP_TIMEOUT : timeout.to_f)
+      end
+
+      # An SRV record's host:port. A record must stay in the domain of the
+      # host that was asked for, so DNS can't send the credentials
+      # elsewhere.
+      def srv_server(host, target, port)
+        name = target.downcase
+        name = name[0, name.length - 1] if name.end_with?(".") && !name.end_with?("..")
+        problem = SRVProtocol.name_problem(name)
+        invalid(problem) unless problem == ""
+        domain = URI.split(host, ".")
+        short = domain.length < 3
+        domain = domain[1, domain.length - 1] unless short
+        parts = URI.split(name, ".")
+        unless parts.length > domain.length && parts[parts.length - domain.length, domain.length] == domain
+          raise Mongo::Error::MismatchedDomain, "Parent domain name in SRV record result (" + name +
+                                                ") does not match that of the hostname (" + domain.inspect + ")"
+        end
+        (name.include?(":") ? "[" + name + "]" : name) + ":" + port.to_s
+      end
+
+      def self.name_problem(name)
+        return "Hostname cannot start with a dot: " + name if name.start_with?(".")
+        return "Hostname cannot end with a dot: " + name if name.end_with?(".")
+        return "Runs of multiple dots are not allowed in hostname: " + name if name.include?("..")
+        ""
+      end
+
+      # The TXT record's options, read as the string's are.
+      def txt_options(host)
+        records = []
+        begin
+          resolver.txt(host).each { |text| records.push(text) }
+        rescue Mongo::Srv::DNSError => e
+          raise Mongo::Error::InvalidTXTRecord, "The TXT record for '" + host + "' couldn't be read: " + e.message
+        end
+        return {} if records.length == 0
+        if records.length > 1
+          raise Mongo::Error::InvalidTXTRecord, "Only one TXT record is allowed: querying hostname " + host +
+                                                " returned " + records.length.to_s + " records"
+        end
+        from_uri = @uri_options
+        @uri_options = {}
+        URI.split(records[0], "&").each do |option|
+          unless option.include?("=")
+            raise Mongo::Error::InvalidTXTRecord, "Options and their values must be delimited by '='"
+          end
+          pair = URI.split(option, "=")
+          key = pair.length > 0 ? pair[0] : ""
+          unless ["replicaset", "authsource", "loadbalanced"].include?(key.downcase)
+            raise Mongo::Error::InvalidTXTRecord,
+                  "TXT records can only specify the options [replicaset, authsource, loadbalanced]: " + records[0]
+          end
+          add_option(key, pair[1]) if pair.length > 1
+        end
+        found = @uri_options
+        @uri_options = from_uri
+        found
+      end
+
+      def validate
+        if @uri_options[:direct_connection] == true
+          invalid_no_format("directConnection=true is incompatible with SRV URIs")
+        end
+        super
+      end
+
+      def validate_srv_options
+        most = @uri_options[:srv_max_hosts]
+        if !most.nil? && most > 0 && @uri_options.key?(:replica_set)
+          invalid_no_format("srvMaxHosts > 0 cannot be used with replicaSet option")
+        end
+        nil
+      end
     end
   end
 end

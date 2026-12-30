@@ -13,6 +13,16 @@ require_relative "support/fake_mongod"
 class FakeHub
   def initialize
     @mongod = FakeMongod.new(16 * 1024 * 1024, 48_000_000, 100_000)
+    @tls = false
+  end
+
+  # Whether the last client asked for TLS.
+  def tls
+    @tls
+  end
+
+  def tls=(v)
+    @tls = v
   end
 
   def mongod
@@ -26,10 +36,25 @@ end
 
 HUB = FakeHub.new
 
+class FakeResolver
+  def srv(name)
+    [Mongo::Srv::SRVRecord.new("shard-00.example.net", 27018, 0, 0)]
+  end
+
+  def txt(name)
+    name == "down.example.net" ? raise(Mongo::Srv::DNSError, "timed out") : ["replicaSet=rs0&authSource=admin"]
+  end
+end
+
 module Mongo
   class Client
     def default_connector
+      HUB.tls = Client.tls?(@options)
       FakeConnector.new(HUB.mongod)
+    end
+
+    def default_resolver
+      FakeResolver.new
     end
   end
 end
@@ -364,10 +389,19 @@ end
     failure(t[0], e)
   end
 end
+# A mongodb+srv string's client connects where the SRV record says, with
+# TLS unless told otherwise.
+["", "?tls=false"].each do |q|
+  m.opens.clear
+  # The pretend mongod is in no replica set, so the TXT record's is undone.
+  c = Mongo::Client.new("mongodb+srv://cluster0.example.net/railyard" + q, { replica_set: nil })
+  puts "srv" + q + ": ping ok=" + c.database.command(ping: 1).ok?.to_s + " tls=" + HUB.tls.to_s +
+       " opened " + m.opens.join("; ")
+end
 begin
-  Mongo::Client.new("mongodb+srv://u:p@cluster0.example.net/railyard")
-rescue Mongo::Error::InvalidURI => e
-  puts "srv: " + e.class.to_s + " " + e.message.split("\n")[0, 2].join(" | ")
+  Mongo::Client.new("mongodb+srv://down.example.net/railyard")
+rescue Mongo::Error::InvalidTXTRecord => e
+  failure("srv", e)
 end
 begin
   Mongo::Client.new("mongodb://u:p@h:abc")

@@ -1,0 +1,22 @@
+srv shard-00.example.net:27017 priority=1 weight=5
+srv shard-01.example.net:27018 priority=2 weight=5
+over tcp: 30 records, the last a-rather-long-shard-name-29.example.net
+txt cluster0: ["authSource=admin&replicaSet=rs0"]
+txt alias: ["replicaSet=rs1"]
+txt missing: []
+txt nothing: []
+txt lossy: []
+txt broken: Mongo::Srv::DNSError: 127.0.0.1 answered with code 2
+txt refused: Mongo::Srv::DNSError: 127.0.0.1 answered with code 5
+txt loop: Mongo::Srv::DNSError: 127.0.0.1: bad compression pointer
+txt overrun: Mongo::Srv::DNSError: string runs past its record
+txt cut: Mongo::Srv::DNSError: 127.0.0.1: record runs past the message
+txt silent: Mongo::Srv::DNSError: 127.0.0.1: timed out
+txt aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: Mongo::Srv::DNSError: 127.0.0.1: bad name
+no nameserver: Mongo::Srv::DNSError: no nameserver
+second nameserver: ["authSource=admin&replicaSet=rs0"]
+uri: shard-00.example.net:27017,shard-01.example.net:27018 auth_source=admin
+uri: Mongo::Error::NoSRVRecords: The DNS query returned no SRV records for 'h.example.net': 127.0.0.1: timed out
+uri: Mongo::Error::InvalidTXTRecord: The TXT record for 'h.example.net' couldn't be read: 127.0.0.1 answered with code 2
+dots: Runs of multiple dots are not allowed in hostname: a..example.net
+srvMaxHosts=2: 2 servers
