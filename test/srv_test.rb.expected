@@ -6,17 +6,28 @@ txt alias: ["replicaSet=rs1"]
 txt missing: []
 txt nothing: []
 txt lossy: []
+srv notarget: Mongo::Srv::DNSError: 127.0.0.1: bad SRV record
+srv shortsrv: Mongo::Srv::DNSError: 127.0.0.1: name doesn't fit its record
 txt broken: Mongo::Srv::DNSError: 127.0.0.1 answered with code 2
 txt refused: Mongo::Srv::DNSError: 127.0.0.1 answered with code 5
+txt formerr: Mongo::Srv::DNSError: 127.0.0.1 answered with code 1
 txt loop: Mongo::Srv::DNSError: 127.0.0.1: bad compression pointer
-txt overrun: Mongo::Srv::DNSError: string runs past its record
+txt overrun: Mongo::Srv::DNSError: 127.0.0.1: string runs past its record
 txt cut: Mongo::Srv::DNSError: 127.0.0.1: record runs past the message
+txt longname: Mongo::Srv::DNSError: 127.0.0.1: name too long
 txt silent: Mongo::Srv::DNSError: 127.0.0.1: timed out
 txt aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: Mongo::Srv::DNSError: 127.0.0.1: bad name
+txt aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.: Mongo::Srv::DNSError: 127.0.0.1: bad name
 no nameserver: Mongo::Srv::DNSError: no nameserver
 second nameserver: ["authSource=admin&replicaSet=rs0"]
+no resolv.conf: ["127.0.0.1"]
+no tcp: 127.0.0.1: no TCP connection for a long reply (error N)
 uri: shard-00.example.net:27017,shard-01.example.net:27018 auth_source=admin
 uri: Mongo::Error::NoSRVRecords: The DNS query returned no SRV records for 'h.example.net': 127.0.0.1: timed out
 uri: Mongo::Error::InvalidTXTRecord: The TXT record for 'h.example.net' couldn't be read: 127.0.0.1 answered with code 2
 dots: Runs of multiple dots are not allowed in hostname: a..example.net
+odd: Mongo::Error::InvalidURI: Bad URI: mongodb+srv://h.example.net | Invalid hostname: "127.0.0.1\u0000.example.net"
+odd: Mongo::Error::InvalidURI: Bad URI: mongodb+srv://h.example.net | Invalid hostname: "a b.example.net"
+odd: Mongo::Error::InvalidURI: Bad URI: mongodb+srv://h.example.net | Invalid hostname: "a:1.example.net"
+odd: Mongo::Error::InvalidTXTRecord: The TXT record for 'h.example.net' isn't valid UTF-8
 srvMaxHosts=2: 2 servers

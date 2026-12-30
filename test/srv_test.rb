@@ -222,5 +222,31 @@ rescue Mongo::Error::InvalidURI => e
   puts "dots: " + e.message.split("\n")[1]
 end
 
+# Names that aren't host names, and a TXT record that isn't text. A NUL
+# would end the name early in a compiled program, at another host.
+class OddResolver
+  def initialize(target, text)
+    @target = target
+    @text = text
+  end
+
+  def srv(name)
+    [Mongo::Srv::SRVRecord.new(@target, 1, 0, 0)]
+  end
+
+  def txt(name)
+    [@text]
+  end
+end
+
+[["127.0.0.1\0.example.net", "authSource=a"], ["a b.example.net", "authSource=a"], ["a:1.example.net", "authSource=a"],
+ ["a.example.net", "\xff=x"]].each do |odd|
+  begin
+    puts "odd: " + Mongo::URI.get("mongodb+srv://h.example.net", {}, OddResolver.new(odd[0], odd[1])).servers.inspect
+  rescue Mongo::Error => e
+    puts "odd: " + e.class.to_s + ": " + e.message.split("\n").first(2).join(" | ")
+  end
+end
+
 two = Mongo::URI.get("mongodb+srv://ok.example.net/?srvMaxHosts=2", {}, HalfResolver.new(true)).servers
 puts "srvMaxHosts=2: " + two.uniq.length.to_s + " servers"

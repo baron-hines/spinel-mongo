@@ -398,6 +398,19 @@ end
   puts "srv" + q + ": ping ok=" + c.database.command(ping: 1).ok?.to_s + " tls=" + HUB.tls.to_s +
        " opened " + m.opens.join("; ")
 end
+[["srv_max_hosts with the TXT record's replica set", "mongodb+srv://cluster0.example.net/?srvMaxHosts=1", {}],
+ ["srv_max_hosts on mongodb://", "mongodb://h", { srv_max_hosts: 1 }],
+ ["srv_service_name on mongodb://", "mongodb://h", { srv_service_name: "other" }],
+ ["loadBalanced", "mongodb://h/?loadBalanced=true", {}]].each do |t|
+  begin
+    Mongo::Client.new(t[1], t[2])
+    puts t[0] + ": no error"
+  rescue ArgumentError => e
+    failure(t[0], e)
+  end
+end
+c = Mongo::Client.new("mongodb+srv://cluster0.example.net/?srvMaxHosts=1", { replica_set: nil })
+puts "use keeps srv_max_hosts: " + c.use("depot").database.name
 begin
   Mongo::Client.new("mongodb+srv://down.example.net/railyard")
 rescue Mongo::Error::InvalidTXTRecord => e

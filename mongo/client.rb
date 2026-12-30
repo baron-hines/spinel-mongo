@@ -31,7 +31,9 @@ module Mongo
     # shares the connection.
     def initialize(addresses_or_uri, options = {}, shared = nil)
       hosts = []
+      srv = false
       if addresses_or_uri.is_a?(String)
+        srv = addresses_or_uri.start_with?("mongodb+srv://")
         uri = Mongo::URI.get(addresses_or_uri, options, default_resolver)
         hosts = uri.servers
         options = Client.layer(uri.client_options, options)
@@ -42,6 +44,9 @@ module Mongo
       if options[:direct_connection] == true && hosts.length > 1
         raise ArgumentError, "direct_connection=true cannot be used with multiple seeds"
       end
+      raise ArgumentError, "load_balanced=true is not supported" if options[:load_balanced] == true
+      # Client#use passes the options of a client that was checked already.
+      Client.check_srv(options, srv) if shared.nil?
       Client.check_auth(options)
       @hosts = hosts
       @options = options
@@ -67,6 +72,20 @@ module Mongo
       base.each { |k, v| opts[k] = v }
       over.each { |k, v| opts[k] = v }
       opts
+    end
+
+    # The gem's checks of the SRV options, with its messages.
+    def self.check_srv(options, srv)
+      most = options[:srv_max_hosts]
+      if most.is_a?(Integer) && most > 0 && !options[:replica_set].nil?
+        raise ArgumentError, ":srv_max_hosts > 0 cannot be used with :replica_set option"
+      end
+      return nil if srv
+      raise ArgumentError, ":srv_max_hosts cannot be used on non-SRV URI" unless most.nil?
+      unless options[:srv_service_name].nil?
+        raise ArgumentError, ":srv_service_name cannot be used on non-SRV URI"
+      end
+      nil
     end
 
     # The gem's checks of the credentials, made before connecting, with

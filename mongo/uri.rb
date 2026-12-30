@@ -21,7 +21,8 @@ module Mongo
     # auth_source, auth_mech, app_name, connect_timeout and
     # socket_timeout (in seconds), direct_connection, replica_set, ssl
     # (from tls or ssl), ssl_ca_cert (tlsCAFile), ssl_cert
-    # (tlsCertificateKeyFile), and the inverse of tlsInsecure,
+    # (tlsCertificateKeyFile), load_balanced (which Client refuses),
+    # srv_service_name, srv_max_hosts, and the inverse of tlsInsecure,
     # tlsAllowInvalidCertificates and tlsAllowInvalidHostnames as
     # ssl_verify, ssl_verify_certificate and ssl_verify_hostname.
     #
@@ -200,6 +201,9 @@ module Mongo
       elsif name == "replicaset"
         sym = :replica_set
         v = value
+      elsif name == "loadbalanced"
+        sym = :load_balanced
+        v = URI.bool(value)
       elsif name == "srvservicename"
         sym = :srv_service_name
         v = value
@@ -433,7 +437,9 @@ module Mongo
     # TXT record can give authSource and replicaSet, and TLS is on unless
     # it says tls=false. Options in the string win over the TXT record's.
     #
-    # The rules and messages are the gem's, with one difference. When DNS
+    # The rules and messages are the gem's, with two differences. An SRV
+    # record's name may hold only what a host name can: compiled, a NUL
+    # byte would end the name early and connect to another host. And when DNS
     # gives no answer (a timeout, or a server error) the gem goes on as if
     # there were no records: NoSRVRecords for the servers, and no TXT
     # options, authSource among them, without a word. Here NoSRVRecords
@@ -442,6 +448,7 @@ module Mongo
     class SRVProtocol < URI
       SRV_FORMAT = "mongodb+srv://[username:password@]host[/[database][?options]]"
       LOOKUP_TIMEOUT = 10.0
+      HOSTNAME = "abcdefghijklmnopqrstuvwxyz0123456789-_."
 
       def expected_scheme
         "mongodb+srv"
@@ -522,13 +529,14 @@ module Mongo
           raise Mongo::Error::MismatchedDomain, "Parent domain name in SRV record result (" + name +
                                                 ") does not match that of the hostname (" + domain.inspect + ")"
         end
-        (name.include?(":") ? "[" + name + "]" : name) + ":" + port.to_s
+        name + ":" + port.to_s
       end
 
       def self.name_problem(name)
         return "Hostname cannot start with a dot: " + name if name.start_with?(".")
         return "Hostname cannot end with a dot: " + name if name.end_with?(".")
         return "Runs of multiple dots are not allowed in hostname: " + name if name.include?("..")
+        return "Invalid hostname: " + name.inspect unless URI.only?(name, HOSTNAME)
         ""
       end
 
@@ -544,6 +552,9 @@ module Mongo
         if records.length > 1
           raise Mongo::Error::InvalidTXTRecord, "Only one TXT record is allowed: querying hostname " + host +
                                                 " returned " + records.length.to_s + " records"
+        end
+        unless records[0].valid_encoding?
+          raise Mongo::Error::InvalidTXTRecord, "The TXT record for '" + host + "' isn't valid UTF-8"
         end
         from_uri = @uri_options
         @uri_options = {}

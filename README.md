@@ -292,20 +292,24 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
   (`:scram256` or `:scram`), `app_name`, `connect_timeout`, `socket_timeout`,
   `direct_connection`, `replica_set`, and for TLS `ssl`, `ssl_ca_cert`,
   `ssl_verify`, `ssl_verify_certificate` and `ssl_verify_hostname`.
-  Options given beside a URI override its own, as in the gem. The gem's
-  other options are ignored.
+  Options given beside a URI override its own. The gem does the same,
+  except that with `mongodb+srv://` some of the URI's win there, such as
+  `tls=false` over `ssl: true`. `load_balanced: true` raises
+  `ArgumentError`, and the gem's other options are ignored.
 - A URI is read as the gem reads it, with the gem's `InvalidURI`
   messages. Of its options, `authSource`, `authMechanism`, `appName`,
   `connectTimeoutMS`, `socketTimeoutMS`, `directConnection`,
   `replicaSet`, `tls`, `ssl`, `tlsCAFile`, `tlsInsecure`,
-  `tlsAllowInvalidCertificates` and `tlsAllowInvalidHostnames` are read
+  `tlsAllowInvalidCertificates`, `tlsAllowInvalidHostnames` and
+  `loadBalanced` (which `Client.new` refuses) are read
   and the rest are skipped, without the gem's logged warning for ones it
   doesn't know. A UNIX socket path raises `ArgumentError`.
 - A `mongodb+srv://` URI's servers come from DNS, looked up once, when
   the client is made: the SRV records, and `authSource` and `replicaSet`
   from the TXT record. TLS is on, so it needs `require "mongo/tls"`.
   `srvServiceName` and `srvMaxHosts` are read. The rules and errors are
-  the gem's, except when DNS gives no answer. The gem then reports no
+  the gem's, except that a server's name must be a valid host name, and
+  except when DNS gives no answer. The gem then reports no
   records, or goes on without the TXT record's options; here
   `NoSRVRecords` gives the reason, and a failed TXT lookup raises
   `InvalidTXTRecord`. The names are taken as complete, without the
