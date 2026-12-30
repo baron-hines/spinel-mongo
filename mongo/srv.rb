@@ -281,7 +281,7 @@ module Mongo
       def over_tcp(host, query, id, name, type, deadline)
         socket = Socket.new(host.include?(":") ? Socket::AF_INET6 : Socket::AF_INET, Socket::SOCK_STREAM, 0)
         begin
-          connect(socket, Socket.sockaddr_in(@port, host), deadline)
+          connect(socket, host, deadline)
           socket.write([query.bytesize].pack("n") + query)
           head = read_exactly(socket, 2, deadline)
           size = (head.getbyte(0) << 8) | head.getbyte(1)
@@ -293,9 +293,10 @@ module Mongo
         end
       end
 
-      # A connect that keeps to the deadline.
-      def connect(socket, address, deadline)
-        return if socket.connect_nonblock(address, exception: false) == 0
+      # A connect that keeps to the deadline. The address is built here because
+      # the pinned Spinel can't pass sockaddr_in's String on to another method.
+      def connect(socket, host, deadline)
+        return if socket.connect_nonblock(Socket.sockaddr_in(@port, host), exception: false) == 0
         left = deadline - now
         raise DNSError, "timed out" if left <= 0 || IO.select(nil, [socket], nil, left).nil?
         code = socket.getsockopt(Socket::SOL_SOCKET, Socket::SO_ERROR).int
