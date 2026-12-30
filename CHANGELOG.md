@@ -26,6 +26,10 @@ MongoDB Atlas yet.
   default, `srvServiceName` and `srvMaxHosts`. A DNS lookup that fails
   raises with the reason. The two `srv` options now raise `InvalidURI` on a
   `mongodb://` string, as in the gem.
+- `loadBalanced=true` in a URI, or `load_balanced: true`, now raises
+  `ArgumentError`. It was ignored, and this driver has no such mode.
+  `srv_max_hosts` and `srv_service_name` given to `Client.new` without a
+  `mongodb+srv://` string raise `ArgumentError` too, as in the gem.
 - `BSON::Decimal128`, written and read as the bson gem writes it, from a
   String or a `BigDecimal`. Documents take a `BigDecimal` too. Programs
   that don't require `bigdecimal` aren't linked with it. The whole

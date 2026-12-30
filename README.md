@@ -142,7 +142,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `crud_live` | Through `Mongo::Client`: `insert_many`, a find in batches of one, `count_documents`, `update_one`, `delete_one`, a duplicate key, an unknown command and a read back |
 | `cursors_live` | 250 documents read in batches of 100 (the `getMore`s counted by `serverStatus`), sort with skip and limit, a limit past the first batch, `first`, projection, `count_documents` with and without skip and limit, `estimated_document_count`, `distinct`, the update and delete results, `collection_names` and `drop` |
 | `bulk_live` | `insert_many` of 120,000 documents in two insert commands, ordered and unordered duplicate keys raising `BulkWriteError` with the gem's message and result, and the 16 MiB limit to the byte |
-| `uri` | 51 connection strings read as the gem's `Mongo::URI` reads them: hosts, percent-decoded credentials and database, the options the driver uses, and the gem's `InvalidURI` messages |
+| `uri` | 96 connection strings read as the gem's `Mongo::URI` reads them, 40 of them `mongodb+srv://` with scripted DNS answers: hosts, percent-decoded credentials and database, the options the driver uses, and the gem's error messages |
 | `threads_live` | Eight threads insert 1,000 documents each through one client, beside a CPU-bound thread; every insert lands once |
 | `fork_live` | A parent connects, then two forked workers write through the client they inherited, each on its own new connection, and the parent's connection still works after them |
 | `restart_live` | The server restarts between two commands and the second succeeds; while it is down a command raises `NoServerAvailable`, and once it is back the next succeeds |

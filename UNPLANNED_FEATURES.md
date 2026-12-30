@@ -13,10 +13,6 @@ Gaps that do have a plan are not listed here. They are at the end, under
 [exclusion ledger](README.md#exclusion-ledger) tracks what is missing
 from the code as it stands today, planned or not.
 
-The driver is still being built. Where an entry describes how the driver
-behaves in a part that hasn't landed yet, it describes the design that
-part is being built to.
-
 ## Sessions and transactions
 
 - **Sessions.**
