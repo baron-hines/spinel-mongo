@@ -14,9 +14,10 @@ It is built like its siblings
 client core over an injected transport (so the same tests run under CRuby
 and compiled), and a thin transport over Spinel's `sp_net` sockets.
 
-**Status: v0.2.0.** BSON, the wire layer, the connection, SCRAM, the
-client and collection API, `mongodb://` URIs, threads and forks, TLS,
-and seed lists that find a replica set's primary.
+**Status: v0.3.0.** BSON, the wire layer, the connection, SCRAM, the
+client and collection API, indexes, `mongodb://` and `mongodb+srv://`
+URIs, threads and forks, TLS, and seed lists that find a replica set's
+primary.
 
 ```ruby
 require "mongo"
@@ -51,8 +52,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/examples build/quickstart
 v0.1.0, one server, given as a URI or as `["host:port"]`:
 
 - BSON: double, string, document, array, binary, ObjectId, boolean, UTC
-  datetime, null, int32, int64, Decimal128, byte-identical to the bson
-  gem.
+  datetime, null, int32 and int64, byte-identical to the bson gem.
 - `OP_MSG`, the `hello` handshake, SCRAM-SHA-256 and SCRAM-SHA-1.
 - `insert_one`/`insert_many`, `find` with `sort`/`limit`/`skip`/
   `projection`/`batch_size` and cursors, `update_one`/`update_many`,
@@ -76,12 +76,14 @@ v0.2.0 is tested against a local `mongod` with TLS and a local
 three-member replica set, not yet against a hosted service such as
 MongoDB Atlas.
 
-Since v0.2.0, not yet released:
+v0.3.0, what Mongoid sends:
 
 - `mongodb+srv://` strings, such as MongoDB Atlas gives. They haven't
   been tried against Atlas yet.
 - `Collection#indexes`, with `create_one`, `create_many`, `drop_one`,
   `drop_all`, `each` and `to_a`.
+- `BSON::Decimal128`, from a String or a `BigDecimal`.
+- `sig/mongo.rbs`, types for the methods Roundhouse's generated code calls.
 
 Not planned: sessions and transactions, change streams, GridFS, general
 aggregation, and more. The full list is in
@@ -93,7 +95,7 @@ Depend on a release by its tag in `spin.toml`:
 
 ```toml
 [dependencies]
-mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.2.0" }
+mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.3.0" }
 ```
 
 Versions follow SemVer, 0.x until the API settles. Each release is a
@@ -140,7 +142,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `crud_live` | Through `Mongo::Client`: `insert_many`, a find in batches of one, `count_documents`, `update_one`, `delete_one`, a duplicate key, an unknown command and a read back |
 | `cursors_live` | 250 documents read in batches of 100 (the `getMore`s counted by `serverStatus`), sort with skip and limit, a limit past the first batch, `first`, projection, `count_documents` with and without skip and limit, `estimated_document_count`, `distinct`, the update and delete results, `collection_names` and `drop` |
 | `bulk_live` | `insert_many` of 120,000 documents in two insert commands, ordered and unordered duplicate keys raising `BulkWriteError` with the gem's message and result, and the 16 MiB limit to the byte |
-| `uri` | 51 connection strings read as the gem's `Mongo::URI` reads them: hosts, percent-decoded credentials and database, the options the driver uses, and the gem's `InvalidURI` messages |
+| `uri` | 96 connection strings read as the gem's `Mongo::URI` reads them, 40 of them `mongodb+srv://` with scripted DNS answers: hosts, percent-decoded credentials and database, the options the driver uses, and the gem's error messages |
 | `threads_live` | Eight threads insert 1,000 documents each through one client, beside a CPU-bound thread; every insert lands once |
 | `fork_live` | A parent connects, then two forked workers write through the client they inherited, each on its own new connection, and the parent's connection still works after them |
 | `restart_live` | The server restarts between two commands and the second succeeds; while it is down a command raises `NoServerAvailable`, and once it is back the next succeeds |
@@ -452,11 +454,11 @@ Spinel behaviors the code works around, with the issue where there is one.
   put in a Hash literal that goes to a method, is refused at compile
   time. A value captured from an enclosing block works, as in
   `[0, 1].each { |n| Thread.new { coll.insert_one({ "n" => n }) } }`.
-- A program that requires both `"date"` and this driver is refused at
-  compile time (Spinel f70fa4ba): `date/datetime.rb:170: nil written into a
-  non-nullable Integer slot: a Rational's numerator`. The driver's class
-  method `Scram.attr` sets it off, by its name. This is refused too, and
-  compiles once `attr` has another name, as the driver does:
+- A program that requires `"date"` and has a class method named `attr` that
+  takes two arguments is refused at compile time (Spinel f70fa4ba):
+  `date/datetime.rb:170: nil written into a non-nullable Integer slot: a
+  Rational's numerator`. `Scram.message_field` was named that until v0.3.0.
+  This compiles once `attr` has another name:
 
   ```ruby
   require "date"
@@ -475,7 +477,8 @@ Spinel behaviors the code works around, with the issue where there is one.
   puts Date.new(2026, 2, 1).year
   ```
 
-  So `examples/mongoid_store.rb` keeps its `Date` field as a `Time`.
+  `examples/mongoid_store.rb` was written before the rename and keeps its
+  `Date` field as a `Time`.
 - Two uses of a String that a block hands back are refused by the pinned
   Spinel (7181da6) in a program with this driver, and compile on f70fa4ba.
   Keeping what a `yield` returns ("the String a yield's value hands on as a

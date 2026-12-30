@@ -197,7 +197,7 @@ class ScramServer
       @mechanism = doc["mechanism"]
       first = doc["payload"].data
       @first_bare = first[3, first.length - 3]
-      name = Mongo::Scram.attr(@first_bare, "n")
+      name = Mongo::Scram.message_field(@first_bare, "n")
       if name != @user || doc["$db"] != "admin"
         return fail(18, "AuthenticationFailed", "Authentication failed.")
       end
@@ -205,7 +205,7 @@ class ScramServer
         return fail(334, "MechanismUnavailable", "Unable to use " + @mechanism +
                     " based authentication for user without any " + @mechanism + " credentials registered")
       end
-      @server_first = "r=" + Mongo::Scram.attr(@first_bare, "r") + "srvNonce,s=" + SALT + ",i=" + @iterations.to_s
+      @server_first = "r=" + Mongo::Scram.message_field(@first_bare, "r") + "srvNonce,s=" + SALT + ",i=" + @iterations.to_s
       return { "conversationId" => 1, "done" => false, "payload" => BSON::Binary.new(@server_first), "ok" => 1.0 }
     end
     payload = doc["payload"].data
@@ -217,7 +217,7 @@ class ScramServer
     stored = Mongo::Scram.digest(m, Mongo::Scram.hmac(m, salted, "Client Key"))
     without_proof = payload[0, payload.index(",p=")]
     auth_message = @first_bare + "," + @server_first + "," + without_proof
-    client_key = Mongo::Scram.xor(Mongo::Scram.unb64(Mongo::Scram.attr(payload, "p")),
+    client_key = Mongo::Scram.xor(Mongo::Scram.unb64(Mongo::Scram.message_field(payload, "p")),
                                   Mongo::Scram.hmac(m, stored, auth_message))
     if Mongo::Scram.digest(m, client_key) != stored
       return fail(18, "AuthenticationFailed", "Authentication failed.")
