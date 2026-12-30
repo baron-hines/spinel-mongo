@@ -1,5 +1,7 @@
 # What the Decimal128 test and its oracle twin both run. Each defines
-# BSON.encode and BSON.decode, with a decoded Decimal128 left as one.
+# BSON.encode and BSON.decode, with a decoded Decimal128 left as one. The
+# lists aren't frozen: the Spinel CI pins doesn't compile this file if
+# they are.
 
 DECIMAL_STRINGS = [
   # zeros
@@ -28,7 +30,7 @@ DECIMAL_STRINGS = [
   # not numbers
   "", " 1", "1 ", "abc", "1.2.3", "--1", "+-1", ".", "-", "E5", "1E", "1E+", "1E5.0", "0x10", "1_000",
   "+NaN", "Infinit", "1\n\n", "１"
-].freeze
+]
 
 # Bytes no String gives: a coefficient past 34 digits, the second form,
 # which reads as zero, and specials with other bits set.
@@ -38,7 +40,7 @@ DECIMAL_BYTES = [
   "010000000000000000000000000010ec", "ffffffffffffffffffffffffffff5f77",
   "0100000000000000000000000000007c", "123456000000000000000000000000fe",
   "01000000000000000000000000000078", "010000000000000000000000000000f8"
-].freeze
+]
 
 # Without NaN, the infinities and -0, which the BigDecimal of the Spinel CI
 # pins can't hold. test/bson_values_test.rb has those.
@@ -46,7 +48,7 @@ DECIMAL_BIGS = [
   "0", "1", "1.50", "-1234.5678", "100", "1E+10", "-1E-10",
   "9999999999999999999999999999999999", "1E+6111", "1E+6112", "1E-6177",
   "12345678901234567890123456789012345"
-].freeze
+]
 
 def decimal_hex(value)
   BSON.encode({ "v" => value }).unpack1("H*")
