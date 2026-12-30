@@ -236,3 +236,174 @@ mongodb://u/ser:p@h
   | Auth database must be urlencoded.
   | MongoDB URI must be in the following format: mongodb://[username:password@]host1[:port1][,host2[:port2],...[,hostN[:portN]]][/[database][?options]]
   | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://cluster0.example.net
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options
+  client auth_source='admin' replica_set='atlas-abc-shard-0' ssl=true
+mongodb+srv://flatbed:s3cret@cluster0.example.net/railyard?appName=depot
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user='flatbed' password='s3cret' database=railyard
+  options app_name='depot'
+  client auth_source='admin' replica_set='atlas-abc-shard-0' ssl=true user='flatbed'
+mongodb+srv://cluster0.example.net/?authSource=other&replicaSet=mine
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options auth_source='other' replica_set='mine'
+  client auth_source='other' replica_set='mine' ssl=true
+mongodb+srv://cluster0.example.net/?tls=false
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options ssl=false
+  client auth_source='admin' replica_set='atlas-abc-shard-0' ssl=false
+mongodb+srv://cluster0.example.net/?ssl=true&tls=false
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://cluster0.example.net/?ssl=true&tls=false
+  | all instances of 'tls' and 'ssl' must have the same value
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://notxt.example.net/db
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=db
+  options
+  client ssl=true
+mongodb+srv://upper.example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://Cluster0.Example.net
+  Mongo::Error::MismatchedDomain
+  | Parent domain name in SRV record result (shard-00.example.net) does not match that of the hostname (["Example", "net"])
+mongodb+srv://example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://localhost
+  servers=shard-00.localhost:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://a.cluster0.example.net
+  servers=shard-00.cluster0.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://sibling.example.net
+  servers=shard-00.deep.sibling.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://evil.example.net
+  Mongo::Error::MismatchedDomain
+  | Parent domain name in SRV record result (shard-00.example.com) does not match that of the hostname (["example", "net"])
+mongodb+srv://parent.example.net
+  Mongo::Error::MismatchedDomain
+  | Parent domain name in SRV record result (example.net) does not match that of the hostname (["example", "net"])
+mongodb+srv://suffix.example.net
+  Mongo::Error::MismatchedDomain
+  | Parent domain name in SRV record result (shard-00.notexample.net) does not match that of the hostname (["example", "net"])
+mongodb+srv://none.example.net
+  Mongo::Error::NoSRVRecords
+  | The DNS query returned no SRV records for 'none.example.net'
+mongodb+srv://badport.example.net
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://badport.example.net
+  | Invalid port: 0. Port must be an integer greater than 0 and less than 65536
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://twotxt.example.net
+  Mongo::Error::InvalidTXTRecord
+  | Only one TXT record is allowed: querying hostname twotxt.example.net returned 2 records
+mongodb+srv://badtxt.example.net
+  Mongo::Error::InvalidTXTRecord
+  | TXT records can only specify the options [replicaset, authsource, loadbalanced]: authSource=admin&ssl=false
+mongodb+srv://novalue.example.net
+  Mongo::Error::InvalidTXTRecord
+  | Options and their values must be delimited by '='
+mongodb+srv://emptyvalue.example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client replica_set='rs0' ssl=true
+mongodb+srv://emptytxt.example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://gaptxt.example.net
+  Mongo::Error::InvalidTXTRecord
+  | Options and their values must be delimited by '='
+mongodb+srv://casetxt.example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client auth_source='admin' replica_set='a' ssl=true
+mongodb+srv://balanced.example.net
+  servers=shard-00.example.net:27017 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://notxt.example.net/?directConnection=true
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://notxt.example.net/?directConnection=true
+  | directConnection=true is incompatible with SRV URIs
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://cluster0.example.net/?directConnection=true
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://cluster0.example.net/?directConnection=true
+  | directConnection=true is incompatible with SRV URIs
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://notxt.example.net/?srvServiceName=other
+  servers=other-00.example.net:27020 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://notxt.example.net/?srvMaxHosts=0
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://notxt.example.net/?srvMaxHosts=5
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://notxt.example.net/?srvMaxHosts=1&replicaSet=rs0
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://notxt.example.net/?srvMaxHosts=1&replicaSet=rs0
+  | srvMaxHosts > 0 cannot be used with replicaSet option
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://notxt.example.net/?srvMaxHosts=x
+  servers=shard-00.example.net:27017,shard-01.example.net:27018 user=nil password=nil database=admin
+  options
+  client ssl=true
+mongodb+srv://cluster0.example.net:27017
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://cluster0.example.net:27017
+  | It is not allowed to specify a port in a connection string with the 'mongodb+srv' protocol.
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://a.example.net,b.example.net
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://a.example.net,b.example.net
+  | One and only one host is required in a connection string with the 'mongodb+srv' protocol.
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://u:p@
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://<credentials>@
+  | Empty hosts list
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://
+  | No hosts in the URI
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://.example.net
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://.example.net
+  | Hostname cannot start with a dot: .example.net
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb+srv://u:p@h@cluster0.example.net
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb+srv://<credentials>@cluster0.example.net
+  | Unescaped @ in auth info
+  | MongoDB URI must be in the following format: mongodb+srv://[username:password@]host[/[database][?options]]
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb://h/?srvMaxHosts=1
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb://h/?srvMaxHosts=1
+  | srvMaxHosts cannot be used on non-SRV URI
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/
+mongodb://h/?srvServiceName=mongodb
+  Mongo::Error::InvalidURI
+  | Bad URI: mongodb://h/?srvServiceName=mongodb
+  | srvServiceName cannot be used on non-SRV URI
+  | Please see the following URL for more information: https://www.mongodb.com/docs/manual/reference/connection-string/

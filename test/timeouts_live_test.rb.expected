@@ -1,3 +1,4 @@
 queue full true
 connect_timeout 1: Mongo::Error::NoServerAvailable after 1s=true
+lookup over tcp, timeout 1: 127.0.0.1: timed out after 1s=true
 hello never answered, socket_timeout 1: Mongo::Error::NoServerAvailable after 1s=true

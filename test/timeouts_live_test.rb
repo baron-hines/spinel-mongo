@@ -7,7 +7,9 @@
 # .expected keeps spin test from running it under CRuby). It has no
 # oracle twin: the gem raises the same error but only after its server
 # selection loop, 2.5 seconds here with every timeout at 1, and this
-# test is about when the driver gives up. Needs no mongod.
+# test is about when the driver gives up. A mongodb+srv lookup whose long
+# reply must come over TCP is held to its timeout by the first listener
+# too. Needs no mongod.
 require "mongo"
 
 module StuckListener
@@ -43,6 +45,24 @@ begin
 rescue Mongo::Error::NoServerAvailable => e
   took = now - t0
   puts "connect_timeout 1: " + e.class.to_s + " after 1s=" + (took >= 0.9 && took < 2.0).to_s
+end
+
+# Says over UDP that its answer is too long, on the full listener's port.
+DNS = UDPSocket.new
+DNS.bind("127.0.0.1", full_port)
+Thread.new do
+  while true
+    query, from = DNS.recvfrom(512)
+    DNS.send(query.byteslice(0, 2) + [0x8380, 1, 0, 0, 0].pack("n5") + query.byteslice(12, query.bytesize - 12), 0, from[3], from[1])
+  end
+end
+t0 = now
+begin
+  Mongo::Srv::Resolver.new(1.0, ["127.0.0.1"], full_port).txt("h.example.net")
+  puts "lookup over tcp: answered"
+rescue Mongo::Srv::DNSError => e
+  took = now - t0
+  puts "lookup over tcp, timeout 1: " + e.message + " after 1s=" + (took >= 0.9 && took < 2.0).to_s
 end
 
 quiet = StuckListener.sp_net_listen_host("127.0.0.1", 0, 16)

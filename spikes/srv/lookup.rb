@@ -1,9 +1,9 @@
 # Looks up names given as TYPE:NAME and prints what they answer.
 # Usage: lookup HOST PORT TIMEOUT TYPE:NAME...   (HOST - reads /etc/resolv.conf)
-require_relative "dns"
+require "mongo/srv"
 
-hosts = ARGV[0] == "-" ? SrvSpike::Resolver.nameservers : [ARGV[0]]
-resolver = SrvSpike::Resolver.new(hosts, ARGV[1].to_i, ARGV[2].to_f)
+hosts = ARGV[0] == "-" ? Mongo::Srv::Resolver.nameservers : [ARGV[0]]
+resolver = Mongo::Srv::Resolver.new(ARGV[2].to_f, hosts, ARGV[1].to_i)
 ARGV.drop(3).each do |asked|
   type, name = asked.split(":", 2)
   puts "#{type} #{name}"
@@ -17,7 +17,7 @@ ARGV.drop(3).each do |asked|
     end
     lines.sort.each { |line| puts line }
     puts "  (none)" if lines.empty?
-  rescue SrvSpike::DNSError => e
+  rescue Mongo::Srv::DNSError => e
     # Resolv::DNS answers a failed lookup with no records. So does this, but
     # it says why.
     puts "  (none)"
