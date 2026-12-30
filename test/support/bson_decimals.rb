@@ -40,8 +40,10 @@ DECIMAL_BYTES = [
   "01000000000000000000000000000078", "010000000000000000000000000000f8"
 ].freeze
 
+# Without NaN, the infinities and -0, which the BigDecimal of the Spinel CI
+# pins can't hold. test/bson_values_test.rb has those.
 DECIMAL_BIGS = [
-  "0", "-0", "1", "1.50", "-1234.5678", "100", "1E+10", "-1E-10", "NaN", "Infinity", "-Infinity",
+  "0", "1", "1.50", "-1234.5678", "100", "1E+10", "-1E-10",
   "9999999999999999999999999999999999", "1E+6111", "1E+6112", "1E-6177",
   "12345678901234567890123456789012345"
 ].freeze
@@ -87,7 +89,7 @@ def decimal_flow
   end
 
   puts "-- to BigDecimal"
-  ["0", "-0", "1.50", "-12E+3", "1E-6176", "NaN", "-Infinity"].each do |s|
+  ["0", "1.50", "-12E+3", "1E-6176"].each do |s|
     puts s + " " + BSON::Decimal128.new(s).to_big_decimal.to_s + " " + BSON::Decimal128.new(s).to_d.to_s
   end
 

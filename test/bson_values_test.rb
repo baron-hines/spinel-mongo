@@ -156,6 +156,11 @@ end
 d.delete(:built)
 puts d.keys.join(",") + " is a Hash " + d.is_a?(Hash).to_s + " == Hash " + (d == { "name" => "Mallard", "wheels" => 14 }).to_s
 
+puts "-- Decimal128 from what BigDecimal#to_s gives"
+["0.0", "-0.0", "NaN", "Infinity", "-Infinity", "0.15e1", "-0.1e-9"].each do |s|
+  puts s + " " + hex(BSON::Decimal128.convert(s))
+end
+
 puts "-- Decimal128 past both limits"
 # No exact value fits. The gem stores 0E+6111 and 1E+6111 for the first
 # two and raises ArgumentError for the third.

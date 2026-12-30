@@ -28,7 +28,7 @@ module BSON
       elsif object.is_a?(String)
         @data = Decimal128.parse(object)
       elsif defined?(BigDecimal) && object.is_a?(BigDecimal)
-        @data = Decimal128.convert(object)
+        @data = Decimal128.convert(object.to_s)
       else
         raise BSON::Error::InvalidDecimal128Argument,
               "A Decimal128 can only be created from a String or BigDecimal."
@@ -261,16 +261,18 @@ module BSON
       [a, b, c, top].pack("L<4")
     end
 
-    # The bytes for a BigDecimal, from its parts: unlike a String, its
-    # exponent isn't moved to fit.
-    def self.convert(big)
-      return special(NAN_BITS) if big.nan?
-      infinite = big.infinite?
-      return special(infinite == 1 ? INFINITY_BITS : INFINITY_BITS | SIGN_BIT) unless infinite.nil?
-      parts = big.split
-      digits = parts[1].to_s
-      exponent = big.zero? ? 0 : parts[3].to_i - digits.length
-      pack(digits, exponent, big.sign < 0)
+    # The bytes for a BigDecimal, from its to_s: "0.0", "0.125e2", "NaN".
+    # That is the one form every Spinel release's bigdecimal package has.
+    # Unlike a String's, its exponent isn't moved to fit, and zero's is 0.
+    def self.convert(text)
+      negative = text.start_with?("-")
+      body = negative ? text.byteslice(1, text.bytesize - 1).to_s : text
+      mark = body.index("e")
+      return pack("0", 0, negative) if body == "0.0"
+      return parse(text) if mark.nil?
+      digits = body.byteslice(2, mark - 2).to_s
+      exponent = body.byteslice(mark + 1, body.bytesize - mark - 1).to_s.to_i
+      pack(digits, exponent - digits.length, negative)
     end
   end
 end

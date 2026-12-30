@@ -125,7 +125,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 |---|---|
 | `bson_encode` | 14 documents (commands, replies, every type and number edge) encode to the gem's bytes |
 | `bson_decode` | The same bytes decode to the gem's values and classes, and Symbol keys read a `BSON::Document` |
-| `bson_decimal128` | Decimal128 from 94 strings, 10 raw values and 16 `BigDecimal`s: zeros, NaN, infinities, the exponent limits, 34 digits and what doesn't fit, with the gem's bytes, strings and errors |
+| `bson_decimal128` | Decimal128 from 94 strings, 10 raw values and 12 `BigDecimal`s: zeros, NaN, infinities, the exponent limits, 34 digits and what doesn't fit, with the gem's bytes, strings and errors |
 | `bson_malformed` | 19 kinds of malformed input raise the gem's error classes, never read past the end |
 | `wire_msg` | 8 `OP_MSG` requests, with and without a kind 1 section, match the bytes of the gem's `Mongo::Protocol::Msg` |
 | `connection_live` | Against a real `mongod`: the handshake's limits, `ping`, an unknown command, a duplicate key, a bulk write with two, a read back, a command past `socket_timeout`, a refused connect, each raising the gem's class and message |
@@ -210,7 +210,8 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
   Decimal128 is read as a `BSON::Decimal128`, not a `BigDecimal`. A
   program that needs `BigDecimal` requires `"bigdecimal"` itself; then
   `BSON::Decimal128.new` and documents take one, and `to_big_decimal`
-  returns one.
+  returns one. NaN, the infinities and negative zero convert only on a
+  Spinel whose `BigDecimal` has them.
 - No `to_bson`, `from_bson`, `BSON::ByteBuffer` or extended JSON.
   Encode with `BSON.encode(hash)` and decode with `BSON.decode(bytes)` or
   `BSON::Reader.new(bytes, pos).document`.
