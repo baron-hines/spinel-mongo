@@ -46,7 +46,8 @@ MONGODB_URI=mongodb://127.0.0.1:27017/examples build/quickstart
 v0.1.0, one server, given as a URI or as `["host:port"]`:
 
 - BSON: double, string, document, array, binary, ObjectId, boolean, UTC
-  datetime, null, int32, int64, byte-identical to the bson gem.
+  datetime, null, int32, int64, Decimal128, byte-identical to the bson
+  gem.
 - `OP_MSG`, the `hello` handshake, SCRAM-SHA-256 and SCRAM-SHA-1.
 - `insert_one`/`insert_many`, `find` with `sort`/`limit`/`skip`/
   `projection`/`batch_size` and cursors, `update_one`/`update_many`,
@@ -124,6 +125,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 |---|---|
 | `bson_encode` | 14 documents (commands, replies, every type and number edge) encode to the gem's bytes |
 | `bson_decode` | The same bytes decode to the gem's values and classes, and Symbol keys read a `BSON::Document` |
+| `bson_decimal128` | Decimal128 from 94 strings, 10 raw values and 16 `BigDecimal`s: zeros, NaN, infinities, the exponent limits, 34 digits and what doesn't fit, with the gem's bytes, strings and errors |
 | `bson_malformed` | 19 kinds of malformed input raise the gem's error classes, never read past the end |
 | `wire_msg` | 8 `OP_MSG` requests, with and without a kind 1 section, match the bytes of the gem's `Mongo::Protocol::Msg` |
 | `connection_live` | Against a real `mongod`: the handshake's limits, `ping`, an unknown command, a duplicate key, a bulk write with two, a read back, a command past `socket_timeout`, a refused connect, each raising the gem's class and message |
@@ -136,7 +138,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `fork_live` | A parent connects, then two forked workers write through the client they inherited, each on its own new connection, and the parent's connection still works after them |
 | `restart_live` | The server restarts between two commands and the second succeeds; while it is down a command raises `NoServerAvailable`, and once it is back the next succeeds |
 | `indexes_live` | `create_one` and `create_many` with each option, the indexes listed in one batch and in several, `drop_one` by name and by keys, `drop_all`, and the failures: a missing collection, a unique index over duplicates, a write one refuses, the same keys under another name, an index that isn't there |
-| `mongoid_census_live` | Every command Mongoid 9.1.1 sends for what Roundhouse will support, sent again through `Database#command`: the same bytes and the same replies, but for three commands that hold a Decimal128 |
+| `mongoid_census_live` | Every command Mongoid 9.1.1 sends for what Roundhouse will support, sent again through `Database#command`: the same bytes and the same replies |
 
 The last one replays [`test/mongoid/census.txt`](test/mongoid/census.txt),
 which `oracle/mongoid_census.rb` records from Mongoid itself.
@@ -200,11 +202,15 @@ them on purpose, is in [UNPLANNED_FEATURES.md](UNPLANNED_FEATURES.md).
 **BSON**
 
 - Decoding the types below raises `BSON::Error::UnsupportedType`, and
-  they have no Ruby classes to encode from: Decimal128 (`BSON::Decimal128`,
-  and so Mongoid's `BigDecimal` fields), regular expressions
+  they have no Ruby classes to encode from: regular expressions
   (`BSON::Regexp::Raw`), JavaScript with or without scope, MinKey and MaxKey, DBPointer, undefined and the BSON
   symbol type. A Symbol value is written as a string, as the gem writes
   it by default.
+- `BSON::Decimal128` has no `<=>`, `to_str`, `from_bits` or `as_json`. A
+  Decimal128 is read as a `BSON::Decimal128`, not a `BigDecimal`. A
+  program that needs `BigDecimal` requires `"bigdecimal"` itself; then
+  `BSON::Decimal128.new` and documents take one, and `to_big_decimal`
+  returns one.
 - No `to_bson`, `from_bson`, `BSON::ByteBuffer` or extended JSON.
   Encode with `BSON.encode(hash)` and decode with `BSON.decode(bytes)` or
   `BSON::Reader.new(bytes, pos).document`.

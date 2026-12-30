@@ -174,6 +174,8 @@ module BSON
         BSON::Timestamp.new(uint32, increment)
       elsif t == 0x12
         int64
+      elsif t == 0x13
+        BSON::Decimal128.from_data(bytes(16))
       else
         raise BSON::Error::UnsupportedType, "Detected unknown BSON type " + t.to_s +
                                             " in " + container + "."

@@ -4,6 +4,7 @@
 require "bson/errors"
 require "bson/values"
 require "bson/object_id"
+require "bson/decimal128"
 require "bson/document"
 require "bson/encoder"
 require "bson/reader"

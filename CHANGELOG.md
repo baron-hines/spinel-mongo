@@ -6,6 +6,10 @@ in the same pull request as the change.
 
 ## Unreleased
 
+- `BSON::Decimal128`, written and read as the bson gem writes it, from a
+  String or a `BigDecimal`. Documents take a `BigDecimal` too. Programs
+  that don't require `bigdecimal` aren't linked with it. The whole
+  Mongoid census now replays.
 - A dev container, `.devcontainer/`, with what CI installs.
 - `Collection#indexes`, a `Mongo::Index::View` with the gem's
   `create_one`, `create_many`, `drop_one`, `drop_all`, `each` and `to_a`.

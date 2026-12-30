@@ -15,18 +15,3 @@ client = Mongo::Client.new(["127.0.0.1:" + PORT.to_s], database: "census", direc
 CensusReplay.new(client).replay(CENSUS)
 client.close
 live_mongod_stop("mongoid_census")
-
-# A command listed as a gap must still be one: when the driver learns the
-# type, this line appears and the entry has to go.
-def readable?(hex)
-  BSON.decode([hex].pack("H*"))
-  true
-rescue BSON::Error::UnsupportedType
-  false
-end
-
-File.read(CENSUS).split("\n").each do |line|
-  step, name, hex = line.split(" ")
-  label = step.to_s + " " + name.to_s
-  puts "no longer a gap: " + label if CENSUS_GAPS.key?(label) && readable?(hex.to_s)
-end

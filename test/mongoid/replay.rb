@@ -6,14 +6,6 @@
 # replica set adds to every reply. ObjectIds print as id1, id2, ... in the
 # order they are first seen, so two different ids never look the same.
 
-# The commands the driver can't build yet, as "<step> <command>", with
-# what they wait for. Neither run sends them.
-CENSUS_GAPS = {
-  "decimal_create insert" => "Decimal128, Phase 14",
-  "decimal_where find" => "Decimal128, Phase 14",
-  "decimal_update update" => "Decimal128, Phase 14"
-}
-
 class CensusReplay
   def initialize(client)
     @database = client.database
@@ -105,13 +97,11 @@ class CensusReplay
       label = step.to_s + " " + name.to_s
       if name == "-"
         puts step.to_s + ": nothing sent"
-      elsif CENSUS_GAPS.key?(label)
-        puts label + ": not replayed (" + CENSUS_GAPS[label].to_s + ")"
       else
         puts label + ": " + run(hex.to_s)
         sent += 1
       end
     end
-    puts sent.to_s + " commands replayed, " + CENSUS_GAPS.length.to_s + " not"
+    puts sent.to_s + " commands replayed"
   end
 end

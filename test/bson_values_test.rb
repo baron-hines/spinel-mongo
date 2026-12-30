@@ -156,6 +156,18 @@ end
 d.delete(:built)
 puts d.keys.join(",") + " is a Hash " + d.is_a?(Hash).to_s + " == Hash " + (d == { "name" => "Mallard", "wheels" => 14 }).to_s
 
+puts "-- Decimal128 past both limits"
+# No exact value fits. The gem stores 0E+6111 and 1E+6111 for the first
+# two and raises ArgumentError for the third.
+["12345678901234567890123456789012340E+6111", "12345678901234567890123456789012340E+6112",
+ "12345678901234567890123456789012345E+6112"].each do |s|
+  begin
+    puts s + " " + BSON::Decimal128.new(s).to_s
+  rescue BSON::Error => e
+    puts s + " " + e.class.to_s
+  end
+end
+
 puts "-- left out"
 bson_left_out_cases.each do |pair|
   begin

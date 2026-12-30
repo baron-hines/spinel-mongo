@@ -235,11 +235,11 @@ dependent_has_one delete: n: 1, ok: 1.0
 dependent_has_one delete: n: 1, ok: 1.0
 dependent_delete_skips find: cursor: {firstBatch: [{_id: id1, number: "4468"}], id: 0, ns: "census.trains"}, ok: 1.0
 dependent_delete_skips delete: n: 1, ok: 1.0
-decimal_create insert: not replayed (Decimal128, Phase 14)
-decimal_find find: cursor: {firstBatch: [], id: 0, ns: "census.shipments"}, ok: 1.0
-decimal_where find: not replayed (Decimal128, Phase 14)
-decimal_update update: not replayed (Decimal128, Phase 14)
-decimal_blank update: n: 0, nModified: 0, ok: 1.0
+decimal_create insert: n: 1, ok: 1.0
+decimal_find find: cursor: {firstBatch: [{_id: id40, name: "Gold", price: 1234.5, train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+decimal_where find: cursor: {firstBatch: [{_id: id40, name: "Gold", price: 1234.5, train_id: id4, hazardous: false, wb: "WB-0", updated_at: <time>, created_at: <time>}], id: 0, ns: "census.shipments"}, ok: 1.0
+decimal_update update: n: 1, nModified: 1, ok: 1.0
+decimal_blank update: n: 1, nModified: 1, ok: 1.0
 remove_indexes listIndexes: cursor: {id: 0, ns: "census.trains", firstBatch: [{v: 2, key: {_id: 1}, name: "_id_"}, {v: 2, key: {number: 1}, name: "number_1", background: false, unique: true}]}, ok: 1.0
 remove_indexes dropIndexes: nIndexesWas: 2, ok: 1.0
 create_indexes_over_duplicates insert: n: 1, ok: 1.0
@@ -248,4 +248,4 @@ create_indexes_over_duplicates createIndexes: OperationFailure code=11000 code_n
 delete_all delete: n: 6, ok: 1.0
 drop_collection drop: nIndexesWas: 1, ns: "census.trains", ok: 1.0
 drop_database dropDatabase: ok: 1.0
-242 commands replayed, 3 not
+245 commands replayed
