@@ -12,8 +12,8 @@
 # Run it from the repo root, as it reads the census.
 require_relative "mongoid_store"
 
-# The steps on shipments the example doesn't run, by the start of their
-# names, and why.
+# The steps on shipments the example doesn't run, by their full names, and
+# why. A name that is here and isn't such a step fails the run too.
 NOT_RUN = {
   "create_indexes_shipment" => "indexes aren't documents",
   "create_invalid" => "validation, which sends nothing",
@@ -21,20 +21,57 @@ NOT_RUN = {
   "update_invalid" => "validation, which sends nothing",
   "all_batches" => "Store.each takes no batch size",
   "exists" => "Store.each takes no projection",
+  "exists_filtered" => "Store.each takes no projection",
+  "exists_id" => "Store.each takes no projection",
+  "exists_none" => "Store.each takes no projection",
   "pluck" => "Store.each takes no projection",
+  "pluck_two" => "Store.each takes no projection",
+  "pluck_missing" => "Store.each takes no projection",
   "delete_all_filtered" => "Store.delete takes an id, not a filter",
-  "embedded_" => "changes to embedded documents other than $push",
-  "nested_" => "nested attributes",
-  "has_one_" => "relations between models",
-  "includes_" => "relations between models",
-  "dependent_" => "relations between models"
+  "embedded_build_save_parent" => "embedded documents built first and saved later",
+  "embedded_build_two_save_parent" => "embedded documents built first and saved later",
+  "embedded_build_save_child" => "embedded documents built first and saved later",
+  "embedded_update_child" => "embedded documents changed or removed",
+  "embedded_blank_child_field" => "embedded documents changed or removed",
+  "embedded_change_save_parent" => "embedded documents changed or removed",
+  "embedded_change_two_save_parent" => "embedded documents changed or removed",
+  "embedded_change_parent_and_child" => "embedded documents changed or removed",
+  "embedded_change_and_add" => "embedded documents changed or removed",
+  "embedded_destroy_child" => "embedded documents changed or removed",
+  "embedded_delete" => "embedded documents changed or removed",
+  "embedded_find_and_where" => "embedded documents searched in memory, which sends nothing",
+  "embedded_destroy_all_filtered" => "embedded documents changed or removed",
+  "embedded_delete_all_filtered" => "embedded documents changed or removed",
+  "embedded_replace" => "embedded documents changed or removed",
+  "nested_add" => "nested attributes",
+  "nested_change" => "nested attributes",
+  "nested_remove" => "nested attributes",
+  "nested_remove_two" => "nested attributes",
+  "nested_add_change_remove" => "nested attributes",
+  "nested_create_parent" => "nested attributes",
+  "embedded_clear" => "embedded documents changed or removed",
+  "has_one_load" => "relations between models",
+  "has_one_assign" => "relations between models",
+  "nested_referenced_add" => "nested attributes",
+  "nested_referenced_change_remove" => "nested attributes",
+  "includes_belongs_to" => "relations between models",
+  "includes_has_many" => "relations between models",
+  "includes_filtered" => "relations between models",
+  "dependent_restrict_error_train" => "relations between models",
+  "dependent_restrict_error_none" => "relations between models",
+  "dependent_destroy_setup" => "relations between models",
+  "dependent_destroy" => "relations between models",
+  "dependent_destroy_none" => "relations between models",
+  "dependent_delete_all_setup" => "relations between models",
+  "dependent_delete_all" => "relations between models",
+  "dependent_delete_all_none" => "relations between models",
+  "dependent_nullify_setup" => "relations between models",
+  "dependent_nullify" => "relations between models",
+  "dependent_nullify_none" => "relations between models",
+  "dependent_restrict_exception" => "relations between models",
+  "dependent_restrict_exception_none" => "relations between models",
+  "dependent_has_one" => "relations between models"
 }.freeze
-
-def reason(name)
-  why = ""
-  NOT_RUN.each { |start, text| why = text if name.start_with?(start) }
-  why
-end
 
 def decode(hex)
   bytes = [hex].pack("H*")
@@ -108,9 +145,14 @@ skipped = 0
 on_shipments.each do |name|
   next if run.include?(name)
   skipped += 1
-  why = reason(name)
+  why = NOT_RUN.fetch(name, "")
   differ += 1 if why == ""
   puts "not run: " + name + ", " + (why == "" ? "for NO REASON GIVEN" : why)
+end
+NOT_RUN.each do |name, _why|
+  next if on_shipments.include?(name) && !run.include?(name)
+  differ += 1
+  puts "listed as not run, but isn't a skipped step: " + name
 end
 puts "ran " + run.length.to_s + " of the census's " + on_shipments.length.to_s + " steps on shipments, " + skipped.to_s + " not run"
 puts differ == 0 ? "every step run sends, reads and leaves what Mongoid does" : differ.to_s + " problems"

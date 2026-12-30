@@ -201,9 +201,10 @@ order and BSON types at every depth) and send the same commands on
 shipments, as the server logs them. Ids are compared by where they first
 appear, and `created_at` and `updated_at` by the step they were written in.
 It prints the other 56 with the reason each isn't run: indexes, validation,
-a batch size, projections, a delete by filter, changes to embedded documents
-other than `$push`, and relations. A step on shipments that is neither run
-nor listed fails it.
+a batch size, projections, a delete by filter, embedded documents built first
+and saved later, changed, removed or searched in memory, nested attributes,
+and relations. The list has each step's full name, so a step on shipments
+that is neither run nor listed fails it.
 
 [`sig/mongo.rbs`](sig/mongo.rbs) types the driver methods those two
 examples call, for Roundhouse to copy. `spin` gives it to the compiler for
