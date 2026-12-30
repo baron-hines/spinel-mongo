@@ -18,7 +18,7 @@ NAMES="srv:_mongodb._tcp.cluster0.example.net txt:cluster0.example.net
 
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR"
-spinel "$HERE/lookup.rb" -o "$OUTDIR/lookup" > "$OUTDIR/compile" 2>&1 || {
+spinel -I . "$HERE/lookup.rb" -o "$OUTDIR/lookup" > "$OUTDIR/compile" 2>&1 || {
   echo "FAIL: doesn't compile (see $OUTDIR/compile)"
   exit 1
 }
@@ -47,10 +47,10 @@ check() {
 # shellcheck disable=SC2086
 {
   ruby "$HERE/reference.rb" 127.0.0.1 "$port" 0.5 $NAMES > "$OUTDIR/resolv" 2> "$OUTDIR/resolv.err"
-  ruby "$HERE/lookup.rb" 127.0.0.1 "$port" 0.5 $NAMES > "$OUTDIR/cruby" 2> "$OUTDIR/cruby.err"
+  ruby -I. "$HERE/lookup.rb" 127.0.0.1 "$port" 0.5 $NAMES > "$OUTDIR/cruby" 2> "$OUTDIR/cruby.err"
   "$OUTDIR/lookup" 127.0.0.1 "$port" 0.5 $NAMES > "$OUTDIR/compiled" 2> "$OUTDIR/compiled.err"
   # Resolv::DNS takes a record the message cuts short as whole.
-  ruby "$HERE/lookup.rb" 127.0.0.1 "$port" 0.5 txt:cut.example.net > /dev/null 2>> "$OUTDIR/cruby.err"
+  ruby -I. "$HERE/lookup.rb" 127.0.0.1 "$port" 0.5 txt:cut.example.net > /dev/null 2>> "$OUTDIR/cruby.err"
   "$OUTDIR/lookup" 127.0.0.1 "$port" 0.5 txt:cut.example.net > /dev/null 2>> "$OUTDIR/compiled.err"
 }
 check resolv cruby

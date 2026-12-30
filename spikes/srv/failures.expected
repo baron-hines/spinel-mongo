@@ -2,5 +2,5 @@ txt:broken.example.net: 127.0.0.1 answered with code 2
 txt:refused.example.net: 127.0.0.1 answered with code 5
 txt:silent.example.net: 127.0.0.1: timed out
 txt:loop.example.net: 127.0.0.1: bad compression pointer
-txt:overrun.example.net: string runs past its record
+txt:overrun.example.net: 127.0.0.1: string runs past its record
 txt:cut.example.net: 127.0.0.1: record runs past the message

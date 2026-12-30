@@ -64,6 +64,84 @@ def uri_cases
   ]
 end
 
+# mongodb+srv strings, read against srv_answers and txt_answers.
+def srv_uri_cases
+  [
+    "mongodb+srv://cluster0.example.net",
+    "mongodb+srv://flatbed:s3cret@cluster0.example.net/railyard?appName=depot",
+    "mongodb+srv://cluster0.example.net/?authSource=other&replicaSet=mine",
+    "mongodb+srv://cluster0.example.net/?tls=false",
+    "mongodb+srv://cluster0.example.net/?ssl=true&tls=false",
+    "mongodb+srv://notxt.example.net/db",
+    "mongodb+srv://upper.example.net",
+    "mongodb+srv://Cluster0.Example.net",
+    "mongodb+srv://example.net",
+    "mongodb+srv://localhost",
+    "mongodb+srv://a.cluster0.example.net",
+    "mongodb+srv://sibling.example.net",
+    "mongodb+srv://evil.example.net",
+    "mongodb+srv://parent.example.net",
+    "mongodb+srv://suffix.example.net",
+    "mongodb+srv://none.example.net",
+    "mongodb+srv://badport.example.net",
+    "mongodb+srv://twotxt.example.net",
+    "mongodb+srv://badtxt.example.net",
+    "mongodb+srv://novalue.example.net",
+    "mongodb+srv://emptyvalue.example.net",
+    "mongodb+srv://emptytxt.example.net",
+    "mongodb+srv://gaptxt.example.net",
+    "mongodb+srv://casetxt.example.net",
+    "mongodb+srv://balanced.example.net",
+    "mongodb+srv://notxt.example.net/?directConnection=true",
+    "mongodb+srv://cluster0.example.net/?directConnection=true",
+    "mongodb+srv://notxt.example.net/?srvServiceName=other",
+    "mongodb+srv://notxt.example.net/?srvMaxHosts=0",
+    "mongodb+srv://notxt.example.net/?srvMaxHosts=5",
+    "mongodb+srv://notxt.example.net/?srvMaxHosts=1&replicaSet=rs0",
+    "mongodb+srv://notxt.example.net/?srvMaxHosts=x",
+    "mongodb+srv://cluster0.example.net:27017",
+    "mongodb+srv://a.example.net,b.example.net",
+    "mongodb+srv://u:p@",
+    "mongodb+srv://",
+    "mongodb+srv://.example.net",
+    "mongodb+srv://u:p@h@cluster0.example.net",
+    "mongodb://h/?srvMaxHosts=1",
+    "mongodb://h/?srvServiceName=mongodb"
+  ]
+end
+
+# The SRV records each name has, as [target, port].
+def srv_answers(name)
+  return [["shard-00.example.net", 27017], ["shard-01.example.net", 27018]] if name == "_mongodb._tcp.cluster0.example.net"
+  return [["shard-00.example.net", 27017], ["shard-01.example.net", 27018]] if name == "_mongodb._tcp.Cluster0.Example.net"
+  return [["shard-00.example.net", 27017], ["shard-01.example.net", 27018]] if name == "_mongodb._tcp.notxt.example.net"
+  return [["other-00.example.net", 27020]] if name == "_other._tcp.notxt.example.net"
+  return [["SHARD-00.Example.NET", 27017]] if name == "_mongodb._tcp.upper.example.net"
+  return [["shard-00.example.net", 27017]] if name == "_mongodb._tcp.example.net"
+  return [["shard-00.localhost", 27017]] if name == "_mongodb._tcp.localhost"
+  return [["shard-00.cluster0.example.net", 27017]] if name == "_mongodb._tcp.a.cluster0.example.net"
+  return [["shard-00.deep.sibling.example.net", 27017]] if name == "_mongodb._tcp.sibling.example.net"
+  return [["shard-00.example.net", 27017], ["shard-00.example.com", 27017]] if name == "_mongodb._tcp.evil.example.net"
+  return [["example.net", 27017]] if name == "_mongodb._tcp.parent.example.net"
+  return [["shard-00.notexample.net", 27017]] if name == "_mongodb._tcp.suffix.example.net"
+  return [["shard-00.example.net", 0]] if name == "_mongodb._tcp.badport.example.net"
+  return [["shard-00.example.net", 27017]] if txt_answers(name.sub("_mongodb._tcp.", "")).length > 0
+  []
+end
+
+def txt_answers(name)
+  return ["authSource=admin&replicaSet=atlas-abc-shard-0"] if name == "cluster0.example.net"
+  return ["authSource=admin", "replicaSet=rs0"] if name == "twotxt.example.net"
+  return ["authSource=admin&ssl=false"] if name == "badtxt.example.net"
+  return ["authSource"] if name == "novalue.example.net"
+  return ["authSource=&replicaSet=rs0"] if name == "emptyvalue.example.net"
+  return [""] if name == "emptytxt.example.net"
+  return ["authSource=admin&&replicaSet=rs0"] if name == "gaptxt.example.net"
+  return ["AUTHSOURCE=admin&ReplicaSet=a=b"] if name == "casetxt.example.net"
+  return ["loadBalanced=true"] if name == "balanced.example.net"
+  []
+end
+
 def uri_value(v)
   return "nil" if v.nil?
   return "'" + v + "'" if v.is_a?(String)
@@ -80,6 +158,16 @@ def uri_print(servers, user, password, database, options)
     line += " " + k.to_s + "=" + uri_value(options[k]) if options.key?(k)
   end
   puts "  options" + line
+end
+
+# What a client gets from a mongodb+srv string: the TXT record's options
+# and TLS as well as the string's own.
+def srv_uri_print_client(options)
+  line = ""
+  [:auth_source, :replica_set, :ssl, :user].each do |k|
+    line += " " + k.to_s + "=" + uri_value(options[k]) if options.key?(k)
+  end
+  puts "  client" + line
 end
 
 def uri_print_error(e)

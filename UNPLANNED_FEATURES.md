@@ -332,7 +332,5 @@ These are missing today and have a plan, so they aren't listed above:
 - BSON regular expressions, `find_one_and_update` and the other
   `findAndModify` helpers, and `bulk_write`, once an application needs
   them.
-- `mongodb+srv` URIs, in a later release. The DNS lookups they need work
-  compiled: `spikes/srv/`.
 - A connection pool, if measurement shows one connection per client under
   a Mutex isn't enough.

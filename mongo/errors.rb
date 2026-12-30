@@ -241,6 +241,18 @@ module Mongo
       end
     end
 
+    # The SRV lookup of a mongodb+srv string found no servers.
+    class NoSRVRecords < Error
+    end
+
+    # An SRV record names a server outside the string's domain.
+    class MismatchedDomain < Error
+    end
+
+    # The TXT record of a mongodb+srv string's host can't be used.
+    class InvalidTXTRecord < Error
+    end
+
     class MaxBSONSize < Error
       MESSAGE = "The document exceeds maximum allowed BSON size"
 
