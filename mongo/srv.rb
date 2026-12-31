@@ -252,14 +252,16 @@ module Mongo
       end
 
       # A reply that isn't to this question is skipped, not trusted.
+      # write sends one datagram, as send does. Spinel d51d9c8d can't call a
+      # socket's send if a class in the program defines a send.
       def over_udp(host, query, id, name, type, deadline)
         socket = UDPSocket.new(host.include?(":") ? Socket::AF_INET6 : Socket::AF_INET)
         begin
           socket.connect(host, @port)
-          socket.send(query, 0)
+          socket.write(query)
           while (left = deadline - now) > 0
             unless socket.wait_readable(left < RESEND ? left : RESEND)
-              socket.send(query, 0)
+              socket.write(query)
               next
             end
             message = reply_to(socket.recv(4096), id, name, type)
