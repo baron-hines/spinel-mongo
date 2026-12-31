@@ -167,16 +167,29 @@ module BSON
       unless b.byteindex("\x00".b, 0).nil?
         raise ArgumentError, "Key " + s.inspect + " contains null bytes"
       end
+      utf8("Key", s)
       @buf << b
       @buf << "\x00".b
       nil
     end
 
     def string(s)
+      utf8("String", s)
       b = s.b
       @buf << [b.bytesize + 1].pack("l<")
       @buf << b
       @buf << "\x00".b
+      nil
+    end
+
+    # A server stores text that isn't UTF-8, and then neither the gem nor
+    # BSON.decode can read the document, so it raises here, as in the gem.
+    # The bytes are checked rather than the String's own encoding, which
+    # for one marked binary calls everything valid.
+    def utf8(what, s)
+      unless s.b.force_encoding("UTF-8").valid_encoding?
+        raise EncodingError, what + " " + s.inspect + " is not valid UTF-8"
+      end
       nil
     end
 

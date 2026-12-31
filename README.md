@@ -14,7 +14,7 @@ It is built like its siblings
 client core over an injected transport (so the same tests run under CRuby
 and compiled), and a thin transport over Spinel's `sp_net` sockets.
 
-**Status: v0.3.0.** BSON, the wire layer, the connection, SCRAM, the
+**Status: v0.3.1.** BSON, the wire layer, the connection, SCRAM, the
 client and collection API, indexes, `mongodb://` and `mongodb+srv://`
 URIs, threads and forks, TLS, and seed lists that find a replica set's
 primary.
@@ -95,7 +95,7 @@ Depend on a release by its tag in `spin.toml`:
 
 ```toml
 [dependencies]
-mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.3.0" }
+mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.3.1" }
 ```
 
 Versions follow SemVer, 0.x until the API settles. Each release is a
@@ -136,6 +136,7 @@ byte, since the gem adds a session id that this driver doesn't send.
 | `bson_decode` | The same bytes decode to the gem's values and classes, and Symbol keys read a `BSON::Document` |
 | `bson_decimal128` | Decimal128 from 94 strings, 10 raw values and 12 `BigDecimal`s: zeros, NaN, infinities, the exponent limits, 34 digits and what doesn't fit, with the gem's bytes, strings and errors |
 | `bson_malformed` | 19 kinds of malformed input raise the gem's error classes, never read past the end |
+| `bson_unencodable` | 11 documents with invalid text raise the gem's error classes instead of being written |
 | `wire_msg` | 8 `OP_MSG` requests, with and without a kind 1 section, match the bytes of the gem's `Mongo::Protocol::Msg` |
 | `connection_live` | Against a real `mongod`: the handshake's limits, `ping`, an unknown command, a duplicate key, a bulk write with two, a read back, a command past `socket_timeout`, a refused connect, each raising the gem's class and message |
 | `auth_live` | Against a `mongod` started with `--auth`: SCRAM-SHA-256 and SCRAM-SHA-1, chosen and negotiated, a wrong password, the wrong `authSource`, SCRAM-SHA-256 for a user without it, a command before any login and one outside the user's role, each with the gem's class and message |

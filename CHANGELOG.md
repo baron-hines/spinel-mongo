@@ -4,6 +4,16 @@ All notable changes to this package. Versions follow
 [Semantic Versioning](https://semver.org/); `spin.toml`'s version moves
 in the same pull request as the change.
 
+## 0.3.1
+
+- Encoding a String, Symbol or key that isn't valid UTF-8 raises
+  `EncodingError`, as in the gem. The bytes were written, the server stored
+  them, and the document couldn't be read back.
+- Two differences from the gem remain. A binary String whose bytes are valid
+  UTF-8 is written, where the gem refuses it as a value. A String in another
+  encoding, such as ISO-8859-1, isn't converted: it raises unless its bytes
+  are valid UTF-8.
+
 ## 0.3.0
 
 Every command Mongoid sends for documents and indexes, Decimal128, and
