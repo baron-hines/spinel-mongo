@@ -1,0 +1,14 @@
+bogus byte in a value: EncodingError
+bogus byte in a key: EncodingError
+bogus byte in an array: EncodingError
+bogus byte in a nested value: EncodingError
+bogus byte in a nested key: EncodingError
+bogus byte marked binary: EncodingError
+character cut short: EncodingError
+half a surrogate pair: EncodingError
+past the last character: EncodingError
+nul in a key: ArgumentError
+nul and a bogus byte in a key: ArgumentError
+nul in a value: 10000000026100040000006100620000
+characters of two to four bytes: 1700000002c3a9000a000000c3a9e6a99ff09f9a820000
+ASCII marked binary: 10000000026100040000006162630000
