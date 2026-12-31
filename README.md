@@ -14,7 +14,7 @@ It is built like its siblings
 client core over an injected transport (so the same tests run under CRuby
 and compiled), and a thin transport over Spinel's `sp_net` sockets.
 
-**Status: v0.3.1.** BSON, the wire layer, the connection, SCRAM, the
+**Status: v0.3.2.** BSON, the wire layer, the connection, SCRAM, the
 client and collection API, indexes, `mongodb://` and `mongodb+srv://`
 URIs, threads and forks, TLS, and seed lists that find a replica set's
 primary.
@@ -95,7 +95,7 @@ Depend on a release by its tag in `spin.toml`:
 
 ```toml
 [dependencies]
-mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.3.1" }
+mongo = { git = "https://github.com/baron-hines/spinel-mongo", ref = "v0.3.2" }
 ```
 
 Versions follow SemVer, 0.x until the API settles. Each release is a
@@ -448,6 +448,19 @@ Spinel behaviors the code works around, with the issue where there is one.
   share needs a `Mutex` even for one read and one write. The ObjectId
   counter has one; without it, eight threads drawing ids at once repeated
   about 4% of them.
+- `UDPSocket#send` raises `NoMethodError` once any class in the program
+  defines a method named `send`, on Spinel d51d9c8d and f70fa4ba. The pinned
+  7181da6 and master at 0e75e9b9 don't do this. The DNS lookup sends with
+  `write`, which works on all four. The pinned Spinel has no `sendmsg`, and
+  its `syswrite` can end a String at its first NUL:
+
+  ```ruby
+  list = [1, "x\0y".b]
+  s = list[1]
+  s << "z"
+  STDOUT.syswrite(s) # 1 byte, not 4
+  ```
+
 - A class method named `merge` that takes two arguments is called with
   one once compiled, and raises `ArgumentError`. The client's method that
   lays a URI's options under the program's is named `layer`.

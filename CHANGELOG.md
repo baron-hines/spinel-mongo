@@ -4,6 +4,13 @@ All notable changes to this package. Versions follow
 [Semantic Versioning](https://semver.org/); `spin.toml`'s version moves
 in the same pull request as the change.
 
+## 0.3.2
+
+- A program that has a class with a method named `send`, such as a web
+  socket's, can connect with a `mongodb+srv://` string on Spinel d51d9c8d and
+  f70fa4ba. The DNS lookup raised `NoMethodError` there. The query now goes
+  out with `write` instead of `UDPSocket#send`.
+
 ## 0.3.1
 
 - Encoding a String, Symbol or key that isn't valid UTF-8 raises
